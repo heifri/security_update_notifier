@@ -26,6 +26,9 @@ Stand: Ende Etappe 0 (05.12.2026). Grundlage: Dump `dump-20261205-051031.json` a
 
 ## Benachrichtigung
 - Ein Befund je Paket: Zielversion ist die neueste Version mit Sicherheitsbezug, Stufe die höchste aller Zwischenversionen. Schlüssel `addon:yform@5.0.2`.
+- Zusätzlich wird die neueste verfügbare Version mitgemeldet („neueste: 9.4.0“), wenn sie neuer ist als die Zielversion. Empfohlen wird nie eine ältere Version, nur weil sie eine bestimmte Lücke nicht mehr hat: Einzelentwickler pflegen ältere Stände meist nicht weiter, später behobene Fehler können dort fortbestehen (beta3, Anlass: externe Prüfung SUN-10).
+- Advisories ohne Changelog-Treffer: Ziel ist die neueste Version. Trifft ein Advisory auch auf sie noch zu, steht das ausdrücklich im Befund („Korrektur steht noch aus“).
+- Verschärft sich ein bekannter Befund (höhere Stufe, neues Advisory zur selben Zielversion), gilt er als neu und wird – auch bei „einmalig“ – erneut gemeldet. Abschwächungen lösen nichts aus. Zustände aus älteren Versionen ohne diese Angaben gelten als unverändert (keine Meldewelle nach dem Update).
 - Pro Lauf höchstens eine Sammel-E-Mail mit allen offenen Befunden; fällig, sobald ein Befund fällig ist (neue sofort).
 - Ausschluss je Version (Standard) oder fürs ganze Paket (`addon:yform@*`).
 - Vorläufige Standardwerte: Erinnerung wöchentlich, Empfänger Fehler-Adresse, Mindeststufe „Verdacht“.
@@ -34,7 +37,12 @@ Stand: Ende Etappe 0 (05.12.2026). Grundlage: Dump `dump-20261205-051031.json` a
 ## Ausfälle und Plausibilität
 - AddOn- und Core-Abfrage getrennt; bei Teilausfall wird der Rest gemeldet, der Teilausfall zählt als Fehler.
 - Plausibilitätsprüfung bewusst nachsichtig (`Domain/InstallerData`): verlangt nur Pakete mit Versionen mit Versionsnummer. Zusätzliche, fehlende oder anders typisierte Nebenfelder sind kein Fehler. Fehler nur, wenn die Daten offensichtlich unbrauchbar sind – sonst sähe ein Formatwechsel aus wie „alles aktuell“.
-- Packagist-Ausfall ist eine gespeicherte Warnung (`advisory_error`), kein Fehler.
+- Packagist-Ausfall ist eine gespeicherte Warnung (`advisory_error`), kein Fehler. Dann gelten die zuletzt erfolgreich geholten Advisories weiter (`advisories_cache`), sonst verschwänden Befunde, die nur auf einem Advisory beruhen.
+- Packagist-Antwort: Fehlt der Schlüssel `advisories`, stimmen die Typen nicht oder hat kein einziger Eintrag einen Versionsbereich, ist das ein Formatfehler (Warnung) – nicht „keine Advisories“.
+- Versionsbereiche, die der eigene Parser nicht versteht (`^`, `~`, `*`, Bereiche mit „-“), gelten vorsichtshalber als zutreffend, mit Hinweis. Packagist liefert sie heute nicht; `composer/semver` bewusst nicht eingebunden (keine Laufzeitabhängigkeiten).
+- Nur ein Prüflauf gleichzeitig: Dateisperre `data/addons/security_update_notifier/run.lock` (`flock`, nicht blockierend). Kann das Dateisystem nicht sperren, wird ohne Sperre geprüft.
+- Cronjob und Konsole melden Teilausfall und gescheiterten Mailversand als Fehlschlag (Exit-Code 1), reine Warnungen nicht.
+- Der Installer-Cache wird erst beim ersten Abruf geleert, nicht schon beim Erzeugen der Klasse.
 
 ## Sprache der E-Mail
 - Immer die in „System“ eingestellte Sprache, gelesen aus `data/core/config.yml`. `rex::getProperty('lang')` taugt nicht: im Backend die Sprache des Benutzers, auf der Konsole fest `en_gb`.
@@ -48,11 +56,12 @@ Stand: Ende Etappe 0 (05.12.2026). Grundlage: Dump `dump-20261205-051031.json` a
 
 ## Veröffentlichung
 - Autor: Heiko Fritsch; Lizenz MIT (wie REDAXO selbst und im FOR-Umfeld üblich).
-- GitHub-Repository und Veröffentlichung im Installer: später. Bis dahin steht in `package.yml` bei `supportpage` noch der Platzhalter `GITHUB-KONTO`.
+- GitHub: https://github.com/heifri/security_update_notifier. Installer: Betas bislang von Hand hochgeladen, weil die Schnittstelle `/de/ws/packages/<key>/` für dieses AddOn (noch) 404 liefert und die FOR-Installer-Action daran scheitert.
 
 ## Eingaben von außen begrenzen
 - Packagist: Antwort höchstens 1 MB (entpackt), leere Antwort = Warnung, Timeout 10 s.
-- Detector: Beschreibung höchstens 64 KB, Zeile höchstens 2.000 Zeichen; PCRE-Fehler zählen als „kein Treffer“. Größte echte Beschreibung heute ≈ 20 KB, nur eine Zeile im Bestand > 2.000 Zeichen, Einstufung unverändert.
+- Beschreibungen werden schon beim Einlesen (`Domain/InstallerData`) repariert (ungültiges UTF-8) und begrenzt, damit jeder Verarbeitungsschritt mit einem beherrschbaren Text arbeitet. Vorher konnte ein einziges kaputtes Byte die ganze Beschreibung still zu „kein Befund“ machen (externe Prüfung SUN-13).
+- Detector: Beschreibung höchstens 64 KB, Zeile höchstens 2.000 Zeichen; PCRE-Fehler zählen als „kein Treffer“. Gekürzte oder nicht vollständig auswertbare Texte werden als Hinweis gemeldet („nur teilweise auswertbar“). Größte echte Beschreibung heute ≈ 20 KB, nur eine Zeile im Bestand > 2.000 Zeichen, Einstufung unverändert.
 - Installer-Webservice: liest REDAXO selbst ohne Größengrenze (`getBody()`), nicht beeinflussbar. Absicherung: Bricht ein Lauf hart ab (Speicher-/Zeitlimit), erkennt der nächste das an der Marke `run_started` (älter als 30 min) und wertet es als Fehler – inklusive Warn-Mail nach 3 Tagen.
 - Ausgegebene Texte von außen (Belege aus Changelogs, Advisory-Titel): zuerst HTML/XML-Tags entfernen (auch kodierte und doppelt kodierte, `<script>`/`<style>` samt Inhalt; Vergleiche wie „PHP < 8.3“ bleiben), dann eine Positivliste (`Domain/TextSanitizer`): druckbares ASCII + druckbarer Teil von ISO 8859-1 + wenige Satzzeichen aus Windows-1252 (– — „ “ ” ‚ ‘ ’ … • €). Alles andere fällt weg (Steuer-, Richtungs-, Nullbreiten-Zeichen, Emojis, andere Schriften). Paketnamen/Versionen nur `A–Z a–z 0–9 . _ + -`, Links nur `https://`. Der Detector arbeitet auf dem Originaltext.
 

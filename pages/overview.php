@@ -18,12 +18,14 @@ if ('' !== $func && !$csrf->isValid()) {
     echo rex_view::error(rex_i18n::msg('csrf_token_invalid'));
 } elseif ('check' === $func) {
     $result = (new Checker())->run(false, 'force' === rex_post('mode', 'string'));
-    if (null !== $result->error) {
+    if ($result->skipped) {
+        echo rex_view::warning($this->i18n('check_running'));
+    } elseif (null !== $result->error) {
         echo rex_view::error(rex_escape($result->error));
     } else {
         echo rex_view::success($this->i18n('check_done', (string) count($result->open), $result->sent ? $this->i18n('yes') : $this->i18n('no')));
     }
-    foreach ($result->warnings as $warning) {
+    foreach ($result->skipped ? [] : $result->warnings as $warning) {
         echo rex_view::warning(rex_escape($warning));
     }
 } elseif ('exclude' === $func) {
@@ -94,8 +96,13 @@ foreach ($settings->lastFindings() as $finding) {
         $badges .= ' <span class="label label-default">' . $this->i18n('badge_below_min') . '</span>';
     }
 
+    $latest = $finding->newerThanTarget();
     $body .= '<div class="panel panel-default"><div class="panel-heading"><strong>' . rex_escape($name) . '</strong> '
-        . rex_escape($finding->installedVersion . ' → ' . $finding->targetVersion) . ' ' . $badges . '</div><div class="panel-body"><ul>';
+        . rex_escape($finding->installedVersion . ' → ' . $finding->targetVersion)
+        . (null !== $latest ? ' <small class="text-muted">(' . $this->i18n('latest', $latest) . ')</small>' : '')
+        . ' ' . $badges . '</div><div class="panel-body">'
+        . ($finding->latestAffected ? '<p class="text-danger">' . $this->i18n('latest_affected', $finding->latestVersion) . '</p>' : '')
+        . '<ul>';
     foreach ($finding->reasons as $reason) {
         $body .= '<li><strong>' . rex_escape($reason->version) . ':</strong> ' . rex_escape($reason->text)
             . ($reason->level !== $finding->level ? ' <small class="text-muted">(' . $this->i18n('level_short_' . $reason->level->value) . ')</small>' : '') . '</li>';

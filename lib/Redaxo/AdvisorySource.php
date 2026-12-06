@@ -7,7 +7,7 @@ namespace SecurityUpdateNotifier\Redaxo;
 use rex_socket;
 use RuntimeException;
 use SecurityUpdateNotifier\Domain\Advisory;
-use SecurityUpdateNotifier\Domain\TextSanitizer;
+use SecurityUpdateNotifier\Domain\AdvisoryParser;
 
 /**
  * Advisories zum REDAXO-Core von Packagist. Ergänzt die Changelogs, ersetzt sie nicht:
@@ -15,7 +15,8 @@ use SecurityUpdateNotifier\Domain\TextSanitizer;
  */
 final class AdvisorySource
 {
-    private const string URL = 'https://packagist.org/api/security-advisories/?packages[]=redaxo/source';
+    private const string PACKAGE = 'redaxo/source';
+    private const string URL = 'https://packagist.org/api/security-advisories/?packages[]=' . self::PACKAGE;
 
     /** Sekunden. Kurz halten: Läuft der Cronjob im Frontend, wartet sonst ein Besucher mit. */
     private const int TIMEOUT = 10;
@@ -50,23 +51,6 @@ final class AdvisorySource
             throw new RuntimeException('Packagist lieferte eine leere Antwort');
         }
 
-        $data = json_decode($body, true, 32, JSON_THROW_ON_ERROR);
-        $list = is_array($data) ? ($data['advisories']['redaxo/source'] ?? []) : [];
-
-        $advisories = [];
-        foreach (is_array($list) ? $list : [] as $item) {
-            if (!is_array($item) || !isset($item['affectedVersions'])) {
-                continue;
-            }
-            $advisories[] = new Advisory(
-                TextSanitizer::identifier((string) ($item['remoteId'] ?? $item['advisoryId'] ?? '')),
-                TextSanitizer::text((string) ($item['title'] ?? '')),
-                TextSanitizer::identifier((string) ($item['severity'] ?? '')),
-                (string) $item['affectedVersions'], // nur für den Versionsvergleich, wird nicht ausgegeben
-                TextSanitizer::url((string) ($item['link'] ?? '')),
-            );
-        }
-
-        return $advisories;
+        return AdvisoryParser::parse(json_decode($body, true, 32, JSON_THROW_ON_ERROR), self::PACKAGE);
     }
 }

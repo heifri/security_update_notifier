@@ -54,7 +54,7 @@ final class InstallerData
                 continue;
             }
             $description = $file['description'] ?? '';
-            $versions[] = new VersionInfo($version, is_scalar($description) ? (string) $description : '');
+            $versions[] = new VersionInfo($version, self::description(is_scalar($description) ? (string) $description : ''));
         }
 
         return $versions;
@@ -69,11 +69,30 @@ final class InstallerData
      */
     public static function versionsStrict(mixed $files, string $what): array
     {
+        if (null !== $files && '' !== $files && !is_array($files)) {
+            throw new RuntimeException($what . ': unerwarteter Datentyp für die Versionsliste – Format geändert?');
+        }
         $versions = self::versions($files);
         if ([] === $versions && is_array($files) && [] !== $files) {
             throw new RuntimeException($what . ': Versionen ohne erkennbare Versionsnummer – Format geändert?');
         }
 
         return $versions;
+    }
+
+    /**
+     * Beschreibung so früh wie möglich begrenzen und reparieren, damit jeder spätere
+     * Verarbeitungsschritt (nicht nur der Detector) mit einem beherrschbaren Text arbeitet.
+     * Ein abgeschnittener Text wird vom Detector als „nur teilweise auswertbar“ gemeldet.
+     */
+    private static function description(string $text): string
+    {
+        $text = Detector::scrub($text);
+        // Etwas mehr als erlaubt behalten (ein UTF-8-Zeichen), damit der Detector das Kürzen bemerkt.
+        if (strlen($text) > Detector::MAX_DESCRIPTION_BYTES + 4) {
+            $text = mb_strcut($text, 0, Detector::MAX_DESCRIPTION_BYTES + 4, 'UTF-8');
+        }
+
+        return $text;
     }
 }

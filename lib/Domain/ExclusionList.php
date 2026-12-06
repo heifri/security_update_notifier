@@ -26,7 +26,8 @@ final class ExclusionList
     /** Nur Schlüssel in der Form "addon:name@1.2.3" oder "core:redaxo@*" sind gültig. */
     public static function isValidKey(string $key): bool
     {
-        return 1 === preg_match('/^(core|addon):[A-Za-z0-9_.-]+@(\*|[^\s@*]+)$/', $key);
+        // Versionen mit derselben Positivliste wie überall (TextSanitizer::identifier), Längen begrenzt.
+        return 1 === preg_match('/\A(core|addon):[A-Za-z0-9_.-]{1,100}@(\*|[A-Za-z0-9._+-]{1,50})\z/', $key);
     }
 
     public function isExcluded(Finding $finding): bool

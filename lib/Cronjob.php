@@ -18,6 +18,12 @@ final class Cronjob extends rex_cronjob
     {
         $result = (new Checker())->run();
 
+        if ($result->skipped) {
+            $this->setMessage(implode(' | ', $result->warnings));
+
+            return true;
+        }
+
         if (null !== $result->error) {
             $this->setMessage($result->error);
 
@@ -30,7 +36,9 @@ final class Cronjob extends rex_cronjob
         }
         $this->setMessage($message);
 
-        return true;
+        // Teilausfall oder gescheiterter Mailversand: als Fehlschlag protokollieren, damit es im
+        // Cronjob-Log auffällt. Reine Warnungen (z. B. Packagist nicht erreichbar) gelten als Erfolg.
+        return $result->isSuccess();
     }
 
     public function getTypeName(): string

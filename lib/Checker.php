@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace SecurityUpdateNotifier;
 
 use DateTimeImmutable;
+use rex_dir;
 use rex_logger;
+use rex_path;
 use SecurityUpdateNotifier\Domain\Analyzer;
 use SecurityUpdateNotifier\Domain\Candidate;
 use SecurityUpdateNotifier\Domain\Detector;
@@ -33,6 +35,9 @@ use Throwable;
  * - Jeder (Teil-)Ausfall gilt als Fehler. Dauert er länger als FAILURE_ALERT_AFTER_DAYS,
  *   geht höchstens einmal am Tag eine Warn-Mail raus.
  * - Packagist ist nur Ergänzung: Ein Ausfall dort ist eine (gespeicherte) Warnung, kein Fehler.
+ *   Dann gelten die zuletzt erfolgreich geholten Advisories weiter, sonst verschwänden Befunde,
+ *   die nur auf einem Advisory beruhen, für die Dauer des Ausfalls.
+ * - Es läuft immer nur ein Prüflauf gleichzeitig (Dateisperre). Ein zweiter wird übersprungen.
  * - Bricht ein Lauf hart ab (Speicher-/Zeitlimit), erkennt der nächste das an der Marke run_started
  *   und wertet es als Fehler – sonst bliebe ein dauerhaft abstürzender Lauf unbemerkt.
  */
@@ -61,6 +66,22 @@ final class Checker
      * @param bool $force  Mail senden, auch wenn laut Erinnerungsregel nichts fällig ist
      */
     public function run(bool $dryRun = false, bool $force = false): CheckResult
+    {
+        $lock = $this->acquireLock();
+        if (false === $lock) {
+            return new CheckResult(warnings: ['Eine Prüfung läuft bereits – dieser Lauf wurde übersprungen.'], skipped: true);
+        }
+        try {
+            return $this->check($dryRun, $force);
+        } finally {
+            if (is_resource($lock)) {
+                flock($lock, LOCK_UN);
+                fclose($lock);
+            }
+        }
+    }
+
+    private function check(bool $dryRun, bool $force): CheckResult
     {
         $now = new DateTimeImmutable();
         $warnings = [];
@@ -101,9 +122,15 @@ final class Checker
         if (null !== $core) {
             try {
                 $advisories = $this->advisorySource->coreAdvisories();
+                if (!$dryRun) {
+                    $this->settings->setCachedAdvisories($advisories, $now->getTimestamp());
+                }
             } catch (Throwable $e) {
                 $advisoryError = TextSanitizer::text($e->getMessage());
-                $warnings[] = 'Advisories (Packagist) nicht abrufbar: ' . $advisoryError;
+                $advisories = $this->settings->cachedAdvisories();
+                $cachedAt = $this->settings->timestamp('advisories_cache_time');
+                $warnings[] = 'Advisories (Packagist) nicht abrufbar: ' . $advisoryError
+                    . (null !== $cachedAt ? ' – verwendet werden die zuletzt geholten vom ' . date('d.m.Y H:i', $cachedAt) . '.' : '');
             }
         }
 
@@ -113,6 +140,7 @@ final class Checker
         foreach (null === $core ? $candidates : [$core, ...$candidates] as $candidate) {
             /** @var Candidate $candidate */
             $finding = $analyzer->analyze($candidate, Candidate::TYPE_CORE === $candidate->type ? $advisories : []);
+            $warnings = [...$warnings, ...$analyzer->warnings()];
             if (null !== $finding) {
                 $findings[] = $finding;
             }
@@ -139,12 +167,14 @@ final class Checker
         }
 
         $sent = false;
+        $mailFailed = false;
         if (!$dryRun && ($plan->due || $force) && [] !== $plan->open && [] !== $recipients) {
             try {
                 $this->mailer->sendFindings($plan->open, $recipients);
                 $sent = true;
             } catch (Throwable $e) {
                 rex_logger::logException($e);
+                $mailFailed = true;
                 $warnings[] = TextSanitizer::text($e->getMessage());
             }
         }
@@ -170,7 +200,34 @@ final class Checker
             $this->settings->setValue('run_started', null);
         }
 
-        return new CheckResult($findings, $plan->open, $plan->due, $sent, $recipients, [...$errors, ...$warnings]);
+        return new CheckResult($findings, $plan->open, $plan->due, $sent, $recipients, [...$errors, ...$warnings], failed: [] !== $errors || $mailFailed);
+    }
+
+    /**
+     * Dateisperre gegen parallele Läufe (Cronjob, Konsole, Backend-Button).
+     *
+     * @return resource|false|null Sperre; false = ein anderer Lauf ist aktiv; null = Sperrdatei nicht
+     *                             nutzbar (dann ohne Sperre weiter – lieber prüfen als gar nicht)
+     */
+    private function acquireLock(): mixed
+    {
+        $file = rex_path::addonData('security_update_notifier', 'run.lock');
+        if (!rex_dir::create(dirname($file))) {
+            return null;
+        }
+        $handle = @fopen($file, 'c');
+        if (false === $handle) {
+            return null;
+        }
+        if (!flock($handle, LOCK_EX | LOCK_NB, $wouldBlock)) {
+            fclose($handle);
+
+            // Nur „belegt“ heißt: anderer Lauf aktiv. Kann das Dateisystem gar nicht sperren
+            // (manche Netzlaufwerke), wird ohne Sperre geprüft.
+            return (bool) $wouldBlock ? false : null;
+        }
+
+        return $handle;
     }
 
     private function failed(string $error, DateTimeImmutable $now, bool $dryRun): CheckResult

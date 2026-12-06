@@ -6,6 +6,7 @@ namespace SecurityUpdateNotifier\Redaxo;
 
 use rex_addon;
 use rex_addon_interface;
+use SecurityUpdateNotifier\Domain\Advisory;
 use SecurityUpdateNotifier\Domain\ExclusionList;
 use SecurityUpdateNotifier\Domain\Finding;
 use SecurityUpdateNotifier\Domain\FindingCodec;
@@ -132,21 +133,56 @@ final class Settings
     }
 
     /**
-     * @return array<string, array{first: int, last: int|null}>
+     * @return array<string, array{first: int, last: int|null, level?: string, advisories?: list<string>}>
      */
     public function state(): array
     {
-        $state = $this->addon->getConfig('state');
+        $raw = $this->addon->getConfig('state');
 
-        return is_array($state) ? $state : [];
+        // Nachsichtig einlesen: Unbrauchbare Einträge fallen weg, unbekannte Felder werden ignoriert.
+        $state = [];
+        foreach (is_array($raw) ? $raw : [] as $key => $entry) {
+            if (!is_string($key) || !is_array($entry) || !is_numeric($entry['first'] ?? null)) {
+                continue;
+            }
+            $clean = ['first' => (int) $entry['first'], 'last' => is_numeric($entry['last'] ?? null) ? (int) $entry['last'] : null];
+            if (is_string($entry['level'] ?? null)) {
+                $clean['level'] = $entry['level'];
+            }
+            if (is_array($entry['advisories'] ?? null)) {
+                $clean['advisories'] = array_values(array_map(strval(...), array_filter($entry['advisories'], is_scalar(...))));
+            }
+            $state[$key] = $clean;
+        }
+
+        return $state;
     }
 
     /**
-     * @param array<string, array{first: int, last: int|null}> $state
+     * @param array<string, array{first: int, last: int|null, level?: string, advisories?: list<string>}> $state
      */
     public function setState(array $state): void
     {
         $this->addon->setConfig('state', $state);
+    }
+
+    /**
+     * Zuletzt erfolgreich von Packagist geholte Advisories – Ersatz bei einem Ausfall.
+     *
+     * @return list<Advisory>
+     */
+    public function cachedAdvisories(): array
+    {
+        return FindingCodec::decodeAdvisories($this->addon->getConfig('advisories_cache'));
+    }
+
+    /**
+     * @param list<Advisory> $advisories
+     */
+    public function setCachedAdvisories(array $advisories, int $timestamp): void
+    {
+        $this->addon->setConfig('advisories_cache', FindingCodec::encodeAdvisories($advisories));
+        $this->addon->setConfig('advisories_cache_time', $timestamp);
     }
 
     public function timestamp(string $key): ?int

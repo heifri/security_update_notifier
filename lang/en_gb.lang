@@ -75,3 +75,6 @@ security_update_notifier_recipients_current = Currently notified: {0}
 security_update_notifier_link_system = System settings
 security_update_notifier_link_users = Users
 security_update_notifier_mail_more_advisories = … and {0} more advisories, see overview in the backend
+security_update_notifier_latest = latest: {0}
+security_update_notifier_latest_affected = The latest version {0} is also affected according to the advisory – a fix is still pending.
+security_update_notifier_check_running = A check is already running. Please try again in a few minutes.

@@ -10,8 +10,10 @@ namespace SecurityUpdateNotifier\Domain;
 final readonly class Finding
 {
     /**
-     * @param list<Reason>   $reasons    Belege, neueste Version zuerst
-     * @param list<Advisory> $advisories passende Advisories (nur Core)
+     * @param list<Reason>   $reasons        Belege, neueste Version zuerst
+     * @param list<Advisory> $advisories     passende Advisories (nur Core)
+     * @param string         $latestVersion  neueste verfügbare Version ('' = unbekannt)
+     * @param bool           $latestAffected trifft ein Advisory auch noch auf die neueste Version zu?
      */
     public function __construct(
         public string $type,
@@ -21,7 +23,15 @@ final readonly class Finding
         public Level $level,
         public array $reasons,
         public array $advisories = [],
+        public string $latestVersion = '',
+        public bool $latestAffected = false,
     ) {}
+
+    /** Die neueste Version, wenn sie von der Zielversion abweicht – sonst null. */
+    public function newerThanTarget(): ?string
+    {
+        return '' !== $this->latestVersion && $this->latestVersion !== $this->targetVersion ? $this->latestVersion : null;
+    }
 
     /** Eindeutiger Schlüssel, z. B. "addon:yform@5.0.2". */
     public function key(): string

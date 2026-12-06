@@ -68,4 +68,27 @@ final class InstallerDataTest extends TestCase
         $this->expectException(RuntimeException::class);
         InstallerData::versionsStrict([['ver' => '5.21.6']], 'Core');
     }
+
+    public function testVersionsStrictRejectsUnexpectedType(): void
+    {
+        $this->expectException(RuntimeException::class);
+        InstallerData::versionsStrict('5.21.6', 'Core');
+    }
+
+    public function testVersionsStrictAcceptsMissingList(): void
+    {
+        self::assertSame([], InstallerData::versionsStrict(null, 'Core'));
+        self::assertSame([], InstallerData::versionsStrict('', 'Core'));
+    }
+
+    public function testDescriptionIsRepairedAndLimitedEarly(): void
+    {
+        $versions = InstallerData::versions([
+            ['version' => '1.0', 'description' => "kaputt: \xC3\x28"],
+            ['version' => '1.1', 'description' => str_repeat('a', 200_000)],
+        ]);
+
+        self::assertTrue(mb_check_encoding($versions[0]->description, 'UTF-8'));
+        self::assertLessThan(70_000, strlen($versions[1]->description));
+    }
 }

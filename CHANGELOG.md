@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.0.0-beta3 – unveröffentlicht
+
+Nachbesserungen nach einer externen Sicherheitsprüfung. Keiner der Punkte war von außen ausnutzbar; sie betreffen die Verlässlichkeit der Meldungen.
+
+- Ungültiges UTF-8 in einem Changelog machte die ganze Beschreibung still zu „kein Befund“. Texte werden jetzt vorher repariert; gekürzte oder nicht vollständig auswertbare Texte erscheinen als Hinweis.
+- Neueste Version wird mitgemeldet, wenn sie neuer ist als die Version mit dem Sicherheitsfix („9.3.0 → 9.3.1 (neueste: 9.4.0)“).
+- Advisories: Trifft eines auch auf die neueste Version noch zu, steht das im Befund („Korrektur steht noch aus“). Unbekannte Versionsbereiche gelten vorsichtshalber als zutreffend.
+- Verschärft sich ein Befund (höhere Stufe, neues Advisory), wird er erneut gemeldet – auch bei „einmalig“.
+- Packagist-Ausfall: Die zuletzt geholten Advisories gelten weiter, statt dass Befunde verschwinden. Unbekanntes Antwortformat ist ein Fehler, nicht „keine Advisories“.
+- Installer-Daten: unerwartete Datentypen in der Versionsliste sind ein Fehler; Beschreibungen werden schon beim Einlesen begrenzt.
+- Nur ein Prüflauf gleichzeitig (Dateisperre); ein zweiter wird übersprungen.
+- Cronjob und Konsole melden Teilausfall und gescheiterten Mailversand als Fehlschlag (Exit-Code 1).
+- Gespeicherte Befunde und Advisories werden beim Einlesen erneut bereinigt (Links nur https); Ausschluss-Schlüssel strenger geprüft.
+- Der Installer-Cache wird erst beim Abruf geleert, nicht schon beim Erzeugen der Prüfklasse (betraf auch Probeläufe).
+
 ## 1.0.0-beta2 – 2026-12-06
 
 - Benennung vereinheitlicht: Backend-Titel „Sicherheitsupdate-Benachrichtigung“ (wie auf redaxo.org), Menüeintrag „Sicherheitsupdates?“, durchgehend „Sicherheitsupdates“ ohne Bindestrich – auch im Mail-Betreff und beim Cronjob-Typ. Bereits angelegte Cronjobs laufen unverändert weiter.

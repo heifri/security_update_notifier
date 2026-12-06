@@ -67,4 +67,24 @@ final class DetectorTest extends TestCase
     {
         self::assertSame(Level::None, (new Detector())->detect("\xC3\x28 kaputt")->level);
     }
+
+    public function testInvalidUtf8DoesNotHideASecurityFix(): void
+    {
+        $detection = (new Detector())->detect("* Umlaut kaputt: \xC3\x28\n### Security\n* XSS behoben");
+
+        self::assertSame(Level::Declared, $detection->level);
+        self::assertFalse($detection->incomplete);
+    }
+
+    public function testOverlongDescriptionIsMarkedIncomplete(): void
+    {
+        $detection = (new Detector())->detect(str_repeat("* harmlos\n", 8000));
+
+        self::assertTrue($detection->incomplete);
+    }
+
+    public function testNormalDescriptionIsComplete(): void
+    {
+        self::assertFalse((new Detector())->detect("* Fix: Tippfehler\n* Doku")->incomplete);
+    }
 }

@@ -75,3 +75,6 @@ security_update_notifier_recipients_current = Benachrichtigt würde derzeit: {0}
 security_update_notifier_link_system = System-Einstellungen
 security_update_notifier_link_users = Benutzer
 security_update_notifier_mail_more_advisories = … und {0} weitere Advisories, siehe Übersicht im Backend
+security_update_notifier_latest = neueste: {0}
+security_update_notifier_latest_affected = Auch die neueste Version {0} ist laut Advisory betroffen – eine Korrektur steht noch aus.
+security_update_notifier_check_running = Eine Prüfung läuft bereits. Bitte in einigen Minuten erneut versuchen.

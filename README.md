@@ -11,6 +11,8 @@ Sicherheitsfixes prüft und per E-Mail darüber informiert.
   Bloß heruntergeladene AddOns werden nicht geprüft.
 - Wertet **alle Versionen** zwischen installierter und neuester aus – ein Sicherheitsfix in einer
   Zwischenversion wird also auch dann erkannt, wenn die neueste Version nichts dazu sagt.
+  Gibt es eine noch neuere Version, nennt die Meldung sie mit („neueste: …“): Ältere Stände werden
+  oft nicht weitergepflegt.
 - Stuft jede Update-Version ein:
   - **gekennzeichnet** – der Autor nennt einen Sicherheitsfix ausdrücklich
     (Überschrift „Security“/„Sicherheit“, „Sicherheitslücke geschlossen“, CVE-/GHSA-Kennung …)
@@ -64,8 +66,12 @@ php redaxo/bin/console security_update_notifier:check --force    # E-Mail auch s
 - **Daten offensichtlich unbrauchbar** (leer, unbekanntes Format): wird wie ein Ausfall behandelt –
   damit ein Formatwechsel nicht wie „alles aktuell“ aussieht. Kleinere Änderungen am Format
   (neue oder fehlende Nebenfelder) stören dagegen nicht.
-- **Packagist nicht erreichbar:** nur ein Hinweis; die Core-Befunde kommen weiter aus den Changelogs.
+- **Packagist nicht erreichbar:** nur ein Hinweis; die zuletzt geholten Advisories gelten weiter,
+  die übrigen Core-Befunde kommen ohnehin aus den Changelogs.
 - **Mailversand fehlgeschlagen:** Die Befunde gelten als nicht gemeldet; der nächste Lauf versucht es erneut.
+- **Rückmeldung an Cronjob und Konsole:** Teilausfall oder gescheiterter Mailversand gelten als Fehlschlag
+  (Cronjob-Log, Exit-Code 1). Reine Hinweise, etwa ein Packagist-Ausfall, nicht.
+- **Zwei Prüfungen gleichzeitig** (z. B. Cronjob und Klick auf „Jetzt prüfen“): Die zweite wird übersprungen.
 
 ## Grenzen
 

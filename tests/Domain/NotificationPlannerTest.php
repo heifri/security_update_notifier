@@ -6,6 +6,7 @@ namespace SecurityUpdateNotifier\Tests\Domain;
 
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
+use SecurityUpdateNotifier\Domain\Advisory;
 use SecurityUpdateNotifier\Domain\ExclusionList;
 use SecurityUpdateNotifier\Domain\Finding;
 use SecurityUpdateNotifier\Domain\Interval;
@@ -32,7 +33,7 @@ final class NotificationPlannerTest extends TestCase
 
         self::assertTrue($plan->due);
         self::assertCount(1, $plan->open);
-        self::assertSame(['addon:a@1.1.0' => ['first' => $now->getTimestamp(), 'last' => $now->getTimestamp()]], $plan->stateAfter(true));
+        self::assertSame(['addon:a@1.1.0' => ['first' => $now->getTimestamp(), 'last' => $now->getTimestamp(), 'level' => 'declared', 'advisories' => []]], $plan->stateAfter(true));
         self::assertNull($plan->stateAfter(false)['addon:a@1.1.0']['last']);
     }
 
@@ -77,5 +78,54 @@ final class NotificationPlannerTest extends TestCase
         $plan = self::planner(Interval::Daily, ['addon:a@1.1.0'])->plan([self::finding('a', '1.2.0')], [], $now);
 
         self::assertCount(1, $plan->open);
+    }
+
+    private static function coreFinding(Level $level, string ...$advisoryIds): Finding
+    {
+        return new Finding('core', 'redaxo', '5.21.0', '5.21.6', $level, [], array_map(
+            static fn (string $id): Advisory => new Advisory($id, 'x', 'high', '<5.21.6', ''),
+            $advisoryIds,
+        ));
+    }
+
+    public function testEscalatedLevelIsReportedAgainEvenWithOnce(): void
+    {
+        $now = new DateTimeImmutable('2026-12-05 06:00');
+        $state = ['addon:a@1.1.0' => ['first' => 1, 'last' => 2, 'level' => 'suspected', 'advisories' => []]];
+
+        $plan = self::planner(Interval::Once)->plan([self::finding('a', '1.1.0', Level::Declared)], $state, $now);
+
+        self::assertTrue($plan->due);
+        self::assertSame($now->getTimestamp(), $plan->stateAfter(false)['addon:a@1.1.0']['first'], 'gilt als neuer Befund');
+    }
+
+    public function testNewAdvisoryForSameTargetIsReportedAgain(): void
+    {
+        $now = new DateTimeImmutable('2026-12-05 06:00');
+        $state = ['core:redaxo@5.21.6' => ['first' => 1, 'last' => 2, 'level' => 'declared', 'advisories' => ['GHSA-a']]];
+
+        $plan = self::planner(Interval::Once)->plan([self::coreFinding(Level::Declared, 'GHSA-b', 'GHSA-a')], $state, $now);
+
+        self::assertTrue($plan->due);
+        self::assertSame(['GHSA-a', 'GHSA-b'], $plan->stateAfter(false)['core:redaxo@5.21.6']['advisories']);
+    }
+
+    public function testWeakeningDoesNotTriggerAMail(): void
+    {
+        $now = new DateTimeImmutable('2026-12-05 06:00');
+        $state = ['core:redaxo@5.21.6' => ['first' => 1, 'last' => 2, 'level' => 'declared', 'advisories' => ['GHSA-a', 'GHSA-b']]];
+
+        $plan = self::planner(Interval::Once)->plan([self::coreFinding(Level::Declared, 'GHSA-a')], $state, $now);
+
+        self::assertFalse($plan->due);
+        self::assertSame(1, $plan->stateAfter(false)['core:redaxo@5.21.6']['first']);
+    }
+
+    public function testStateFromOlderVersionDoesNotTriggerAWave(): void
+    {
+        $now = new DateTimeImmutable('2026-12-05 06:00');
+        $state = ['core:redaxo@5.21.6' => ['first' => 1, 'last' => 2]];
+
+        self::assertFalse(self::planner(Interval::Once)->plan([self::coreFinding(Level::Declared, 'GHSA-a')], $state, $now)->due);
     }
 }

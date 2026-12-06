@@ -41,12 +41,19 @@ final class CheckCommand extends rex_console_command
 
             return 1;
         }
+        if ($result->skipped) {
+            foreach ($result->warnings as $warning) {
+                $io->note($e($warning));
+            }
+
+            return 0;
+        }
 
         $rows = [];
         foreach ($result->findings as $finding) {
             $rows[] = [
                 $e($finding->key()),
-                $e($finding->installedVersion . ' → ' . $finding->targetVersion),
+                $e($finding->installedVersion . ' → ' . $finding->targetVersion . (null !== $finding->newerThanTarget() ? ' (neueste: ' . $finding->newerThanTarget() . ')' : '') . ($finding->latestAffected ? ' – neueste noch betroffen' : '')),
                 $finding->level->value,
                 in_array($finding, $result->open, true) ? 'ja' : 'nein (ausgeschlossen/unter Mindeststufe)',
             ];
@@ -80,6 +87,7 @@ final class CheckCommand extends rex_console_command
             $dryRun ? ' (Probelauf)' : '',
         ));
 
-        return 0;
+        // 1 = Prüfung unvollständig (Teilausfall, Mailversand gescheitert) – für ein externes Monitoring.
+        return $result->isSuccess() ? 0 : 1;
     }
 }

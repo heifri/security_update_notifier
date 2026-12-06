@@ -23,6 +23,9 @@ final class ExclusionListTest extends TestCase
         yield 'ohne Version' => ['addon:yform', false];
         yield 'Leerzeichen' => ['addon:yform@5.0 2', false];
         yield 'Einschleusung' => ['addon:<script>@1', false];
+        yield 'Sonderzeichen in Version' => ['addon:yform@5.0"<x>', false];
+        yield 'Zeilenumbruch am Ende' => ["addon:yform@5.0.2\n", false];
+        yield 'überlange Version' => ['addon:yform@' . str_repeat('1', 51), false];
     }
 
     #[DataProvider('keys')]

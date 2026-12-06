@@ -37,7 +37,18 @@ final class Mailer
         $lines = [$this->t('mail_intro', rex::getServerName(), rex::getServer()), ''];
         foreach ($findings as $finding) {
             $name = 'core' === $finding->type ? 'REDAXO' : $finding->package;
-            $lines[] = sprintf('• %s %s → %s – %s', $name, $finding->installedVersion, $finding->targetVersion, $this->t('level_' . $finding->level->value));
+            $latest = $finding->newerThanTarget();
+            $lines[] = sprintf(
+                '• %s %s → %s%s – %s',
+                $name,
+                $finding->installedVersion,
+                $finding->targetVersion,
+                null !== $latest ? ' (' . $this->t('latest', $latest) . ')' : '',
+                $this->t('level_' . $finding->level->value),
+            );
+            if ($finding->latestAffected) {
+                $lines[] = '    ' . $this->t('latest_affected', $finding->latestVersion);
+            }
 
             foreach (array_slice($finding->reasons, 0, self::MAX_REASONS) as $reason) {
                 $suffix = $reason->level !== $finding->level ? ' (' . $this->t('level_short_' . $reason->level->value) . ')' : '';

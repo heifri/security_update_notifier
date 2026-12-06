@@ -133,4 +133,69 @@ final class AnalyzerTest extends TestCase
             'nach Schwere, bei gleicher Schwere in der Reihenfolge der Quelle',
         );
     }
+
+    public function testAdvisoryTargetIsNewestVersionAndLatestIsNotAffected(): void
+    {
+        $candidate = new Candidate(Candidate::TYPE_CORE, 'redaxo', '5.21.1', [
+            new VersionInfo('5.21.2', '* Bugfix'),
+            new VersionInfo('5.21.6', '* Bugfix'),
+        ]);
+
+        $finding = $this->analyzer()->analyze($candidate, [new Advisory('GHSA-x', 't', 'high', '<5.21.2', '')]);
+
+        self::assertNotNull($finding);
+        self::assertSame('5.21.6', $finding->targetVersion, 'neueste Version, nicht die kleinste bereinigte');
+        self::assertSame('5.21.6', $finding->latestVersion);
+        self::assertFalse($finding->latestAffected);
+        self::assertNull($finding->newerThanTarget());
+    }
+
+    public function testLatestVersionStillAffectedIsFlagged(): void
+    {
+        $candidate = new Candidate(Candidate::TYPE_CORE, 'redaxo', '5.21.1', [new VersionInfo('5.21.6', '* Bugfix')]);
+
+        $finding = $this->analyzer()->analyze($candidate, [new Advisory('GHSA-x', 't', 'high', '<=5.21.6', '')]);
+
+        self::assertNotNull($finding);
+        self::assertTrue($finding->latestAffected);
+    }
+
+    public function testNewestVersionIsReportedWhenNewerThanSecurityFix(): void
+    {
+        $candidate = new Candidate(Candidate::TYPE_ADDON, 'quick_navigation', '9.3.0', [
+            new VersionInfo('9.3.1', "### Sicherheit: Medien-Live-Suche maskiert alle Werte"),
+            new VersionInfo('9.4.0', '* Neue Funktion'),
+        ]);
+
+        $finding = $this->analyzer()->analyze($candidate);
+
+        self::assertNotNull($finding);
+        self::assertSame('9.3.1', $finding->targetVersion);
+        self::assertSame('9.4.0', $finding->newerThanTarget());
+        self::assertSame('addon:quick_navigation@9.3.1', $finding->key(), 'Schlüssel und Ausschlüsse unverändert');
+    }
+
+    public function testUnknownConstraintCountsAsMatchWithWarning(): void
+    {
+        $candidate = new Candidate(Candidate::TYPE_CORE, 'redaxo', '5.21.1', [new VersionInfo('5.21.6', '* Bugfix')]);
+        $analyzer = $this->analyzer();
+
+        $finding = $analyzer->analyze($candidate, [new Advisory('GHSA-x', 't', 'high', '^5.18', '')]);
+
+        self::assertNotNull($finding, 'lieber Fehlalarm als verschwiegenes Advisory');
+        self::assertSame(Level::Declared, $finding->level);
+        self::assertTrue($finding->latestAffected);
+        self::assertCount(1, $analyzer->warnings());
+        self::assertStringContainsString('GHSA-x', $analyzer->warnings()[0]);
+    }
+
+    public function testIncompleteChangelogProducesWarningAndWarningsAreReset(): void
+    {
+        $analyzer = $this->analyzer();
+        $analyzer->analyze(new Candidate(Candidate::TYPE_ADDON, 'gross', '1.0.0', [new VersionInfo('1.1.0', str_repeat("* harmlos\n", 8000))]));
+        self::assertCount(1, $analyzer->warnings());
+
+        $analyzer->analyze(new Candidate(Candidate::TYPE_ADDON, 'klein', '1.0.0', [new VersionInfo('1.1.0', '* harmlos')]));
+        self::assertSame([], $analyzer->warnings());
+    }
 }

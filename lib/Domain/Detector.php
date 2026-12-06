@@ -44,48 +44,64 @@ final class Detector
     /** Längere Zeilen werden abgeschnitten – schützt vor ausufernder Rückverfolgung in PCRE. */
     public const int MAX_LINE_CHARS = 2000;
 
+    /** Wird bei jedem PCRE-Fehler gesetzt; detect() setzt es zurück. */
+    private bool $failed = false;
+
     public function detect(string $description): Detection
     {
         $hits = [];
+        $this->failed = false;
+        $incomplete = false;
+
+        // Ungültiges UTF-8 reparieren: Sonst scheitert preg_split(…/u) an einem einzigen kaputten Byte,
+        // und die ganze Beschreibung gälte still als „kein Befund“.
+        $description = self::scrub($description);
         if (strlen($description) > self::MAX_DESCRIPTION_BYTES) {
             $description = mb_strcut($description, 0, self::MAX_DESCRIPTION_BYTES, 'UTF-8');
+            $incomplete = true;
         }
         $termVerb = '(' . self::TERM . '.*' . self::VERB . '|' . self::VERB . '.*' . self::TERM . ')';
 
-        foreach (preg_split('/\R/u', $description) ?: [] as $line) {
+        $lines = preg_split('/\R/u', $description);
+        if (false === $lines) {
+            $lines = explode("\n", $description); // sollte nach scrub() nicht vorkommen
+            $incomplete = true;
+        }
+        foreach ($lines as $line) {
             if (mb_strlen($line) > self::MAX_LINE_CHARS) {
                 $line = mb_substr($line, 0, self::MAX_LINE_CHARS);
+                $incomplete = true;
             }
-            if (self::matches(self::IGNORE, $line)) {
+            if ($this->matches(self::IGNORE, $line)) {
                 continue;
             }
 
-            if (self::matches(self::HEADING, $line)) {
+            if ($this->matches(self::HEADING, $line)) {
                 $hits[] = new Hit(Level::Declared, 'heading', $line);
-            } elseif (self::matches(self::LABEL, $line)) {
+            } elseif ($this->matches(self::LABEL, $line)) {
                 $hits[] = new Hit(Level::Declared, 'label', $line);
             }
-            if (self::matches(self::ID, $line)) {
+            if ($this->matches(self::ID, $line)) {
                 $hits[] = new Hit(Level::Declared, 'id', $line);
             }
-            if (self::matches(self::PHRASE, $line) && !self::matches(self::FUTURE, $line)) {
-                $hits[] = self::matches(self::DEV_DEPENDENCY, $line)
+            if ($this->matches(self::PHRASE, $line) && !$this->matches(self::FUTURE, $line)) {
+                $hits[] = $this->matches(self::DEV_DEPENDENCY, $line)
                     ? new Hit(Level::Suspected, 'phrase-dev', $line)
                     : new Hit(Level::Declared, 'phrase', $line);
             }
 
-            if (self::matches($termVerb, $line)) {
+            if ($this->matches($termVerb, $line)) {
                 $hits[] = new Hit(Level::Suspected, 'term+verb', $line);
             }
-            if (self::matches(self::HARDENING_HEADING, $line)) {
+            if ($this->matches(self::HARDENING_HEADING, $line)) {
                 $hits[] = new Hit(Level::Suspected, 'hardening-heading', $line);
-            } elseif (self::matches(self::HARDENING, $line) && self::matches(self::SECURITY_OBJECT, $line)) {
+            } elseif ($this->matches(self::HARDENING, $line) && $this->matches(self::SECURITY_OBJECT, $line)) {
                 $hits[] = new Hit(Level::Suspected, 'hardening+object', $line);
             }
-            if (self::matches(self::PERMISSION_HEADING, $line) || self::matches(self::PERMISSION_ONLY, $line)) {
+            if ($this->matches(self::PERMISSION_HEADING, $line) || $this->matches(self::PERMISSION_ONLY, $line)) {
                 $hits[] = new Hit(Level::Suspected, 'permission', $line);
             }
-            if (self::matches(self::VAGUE, $line)) {
+            if ($this->matches(self::VAGUE, $line)) {
                 $hits[] = new Hit(Level::Suspected, 'phrase-vague', $line);
             }
         }
@@ -97,13 +113,24 @@ final class Detector
             }
         }
 
-        return new Detection($level, $hits);
+        return new Detection($level, $hits, $incomplete || $this->failed);
     }
 
-    private static function matches(string $pattern, string $line): bool
+    /** Ersetzt ungültige UTF-8-Folgen (durch „?“), lässt gültigen Text unverändert. */
+    public static function scrub(string $text): string
     {
-        // Ein PCRE-Fehler (z. B. Rückverfolgungs-Limit, kaputtes UTF-8) zählt als „kein Treffer“:
-        // Eine einzelne seltsame Zeile darf nie den ganzen Prüflauf abbrechen.
-        return 1 === @preg_match(self::PREFIX . str_replace('/', '\/', $pattern) . self::FLAGS, $line);
+        return mb_check_encoding($text, 'UTF-8') ? $text : mb_scrub($text, 'UTF-8');
+    }
+
+    private function matches(string $pattern, string $line): bool
+    {
+        // Ein PCRE-Fehler (z. B. Rückverfolgungs-Limit) zählt als „kein Treffer“ – eine einzelne
+        // seltsame Zeile darf nie den ganzen Prüflauf abbrechen. Er wird aber vermerkt (incomplete).
+        $result = @preg_match(self::PREFIX . str_replace('/', '\/', $pattern) . self::FLAGS, $line);
+        if (false === $result) {
+            $this->failed = true;
+        }
+
+        return 1 === $result;
     }
 }

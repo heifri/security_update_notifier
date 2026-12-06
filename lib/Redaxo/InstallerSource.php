@@ -19,13 +19,24 @@ use SecurityUpdateNotifier\Domain\TextSanitizer;
  */
 final class InstallerSource
 {
-    public function __construct()
+    private bool $fresh = false;
+
+    /**
+     * Holt beim ersten Abruf frische Daten (einmal je Instanz). Bewusst nicht im Konstruktor:
+     * Sonst leerte schon das Erzeugen des Checkers den Installer-Cache – auch bei einem
+     * Probelauf und bevor die Sperre gegen parallele Läufe greift.
+     */
+    private function refresh(): void
     {
+        if ($this->fresh) {
+            return;
+        }
         // Erst den ganzen Webservice-Cache leeren: Das setzt dessen internen Cache auf [].
         // rex_install_packages::deleteCache() allein löst sonst bei leerer/abgelaufener
         // Cache-Datei eine PHP-Warnung im Installer aus (foreach über null, REDAXO bis mind. 5.21.6).
         rex_install_webservice::deleteCache();
         rex_install_packages::deleteCache();
+        $this->fresh = true;
     }
 
     /**
@@ -36,6 +47,7 @@ final class InstallerSource
      */
     public function addonCandidates(): array
     {
+        $this->refresh();
         // Plausibilität: Ohne erkennbare Paketliste wäre „keine Updates“ eine stille Fehlmeldung.
         // Kostet keine zusätzliche Abfrage, die Liste wird vom Installer zwischengespeichert.
         InstallerData::assertPlausiblePackageList(rex_install_packages::getAddPackages());
@@ -63,6 +75,7 @@ final class InstallerSource
 
     public function coreCandidate(): Candidate
     {
+        $this->refresh();
         return new Candidate(
             Candidate::TYPE_CORE,
             'redaxo',

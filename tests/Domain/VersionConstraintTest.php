@@ -35,4 +35,27 @@ final class VersionConstraintTest extends TestCase
 
         self::assertSame($expected, $matcher->matches($version, $constraint));
     }
+
+    /**
+     * @return iterable<array{string, bool}>
+     */
+    public static function supportCases(): iterable
+    {
+        yield ['<=5.21.1', true];
+        yield ['>=5.18.2,<5.21.1', true];
+        yield ['<5.0|>=6.0,<6.1', true];
+        yield ['>=5.0.0-beta1 <5.12.0', true];
+        yield ['^5.18', false];
+        yield ['~5.18.2', false];
+        yield ['5.18.*', false];
+        yield ['5.18 - 5.20', false];
+        yield ['', false];
+        yield ['>=5.0|', false];
+    }
+
+    #[DataProvider('supportCases')]
+    public function testIsSupported(string $constraint, bool $expected): void
+    {
+        self::assertSame($expected, VersionConstraint::isSupported($constraint));
+    }
 }
