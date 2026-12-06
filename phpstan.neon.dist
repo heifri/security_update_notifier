@@ -1,0 +1,20 @@
+includes:
+    - tools/vendor/phpstan/phpstan-deprecation-rules/rules.neon
+
+parameters:
+    level: 8
+    # Kompatibilität mit allen unterstützten PHP-Versionen prüfen
+    phpVersion:
+        min: 80300
+        max: 80599
+    paths:
+        - lib
+        - pages
+        - boot.php
+        - install.php
+        - update.php
+        - uninstall.php
+    # REDAXO-Klassen (rex_*) aus redaxo/source bekannt machen, damit veraltete
+    # oder entfernte API-Aufrufe auffallen. Pfad nach dem ersten composer install prüfen.
+    scanDirectories:
+        - tools/vendor/redaxo/source/redaxo/src

@@ -1,0 +1,20 @@
+# Lädt ein veröffentlichtes GitHub-Release automatisch in den REDAXO-Installer.
+# Benötigt die Repository-Secrets MYREDAXO_USERNAME und MYREDAXO_API_KEY.
+name: Publish to REDAXO.org
+
+on:
+    release:
+        types: [published]
+
+jobs:
+    redaxo_publish:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: FriendsOfREDAXO/installer-action@v1
+              with:
+                  myredaxo-username: ${{ secrets.MYREDAXO_USERNAME }}
+                  myredaxo-api-key: ${{ secrets.MYREDAXO_API_KEY }}
+                  description: ${{ github.event.release.body }}
+                  version: ${{ github.event.release.tag_name }}
+                  enforce-redaxo-addon-validation: true

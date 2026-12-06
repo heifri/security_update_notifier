@@ -1,0 +1,229 @@
+<?php
+
+declare(strict_types=1);
+
+namespace SecurityUpdateNotifier;
+
+use DateTimeImmutable;
+use rex_logger;
+use SecurityUpdateNotifier\Domain\Analyzer;
+use SecurityUpdateNotifier\Domain\Candidate;
+use SecurityUpdateNotifier\Domain\Detector;
+use SecurityUpdateNotifier\Domain\ExclusionList;
+use SecurityUpdateNotifier\Domain\FailureAlertPolicy;
+use SecurityUpdateNotifier\Domain\Finding;
+use SecurityUpdateNotifier\Domain\NotificationPlanner;
+use SecurityUpdateNotifier\Domain\NotificationPolicy;
+use SecurityUpdateNotifier\Domain\TextSanitizer;
+use SecurityUpdateNotifier\Redaxo\AdvisorySource;
+use SecurityUpdateNotifier\Redaxo\InstallerSource;
+use SecurityUpdateNotifier\Redaxo\Mailer;
+use SecurityUpdateNotifier\Redaxo\RecipientResolver;
+use SecurityUpdateNotifier\Redaxo\Settings;
+use SecurityUpdateNotifier\Redaxo\Versions;
+use Throwable;
+
+/**
+ * Ein Prüflauf: Daten holen, einstufen, planen, ggf. Mail senden, Zustand speichern.
+ * Cronjob, Konsole und Backend-Button rufen alle nur run() auf.
+ *
+ * Ausfälle:
+ * - AddOn- und Core-Abfrage sind getrennt. Fällt eine aus, wird der Rest trotzdem gemeldet.
+ * - Fallen beide aus, bricht der Lauf ab, ohne den Zustand zu ändern.
+ * - Jeder (Teil-)Ausfall gilt als Fehler. Dauert er länger als FAILURE_ALERT_AFTER_DAYS,
+ *   geht höchstens einmal am Tag eine Warn-Mail raus.
+ * - Packagist ist nur Ergänzung: Ein Ausfall dort ist eine (gespeicherte) Warnung, kein Fehler.
+ * - Bricht ein Lauf hart ab (Speicher-/Zeitlimit), erkennt der nächste das an der Marke run_started
+ *   und wertet es als Fehler – sonst bliebe ein dauerhaft abstürzender Lauf unbemerkt.
+ */
+final class Checker
+{
+    /** Ab so vielen Tagen ununterbrochener Fehler wird eine Warn-Mail verschickt. */
+    private const int FAILURE_ALERT_AFTER_DAYS = 3;
+
+    /**
+     * Ein Lauf, der vor so vielen Minuten begonnen und nie geendet hat, gilt als abgebrochen
+     * (z. B. Speicher- oder Zeitlimit von PHP – solche Fehler fängt kein try/catch).
+     * Jüngere Marken können von einem gerade parallel laufenden Lauf stammen.
+     */
+    private const int STALE_RUN_MINUTES = 30;
+
+    public function __construct(
+        private readonly Settings $settings = new Settings(),
+        private readonly InstallerSource $installer = new InstallerSource(),
+        private readonly AdvisorySource $advisorySource = new AdvisorySource(),
+        private readonly RecipientResolver $recipientResolver = new RecipientResolver(),
+        private readonly Mailer $mailer = new Mailer(),
+    ) {}
+
+    /**
+     * @param bool $dryRun nichts senden, nichts speichern
+     * @param bool $force  Mail senden, auch wenn laut Erinnerungsregel nichts fällig ist
+     */
+    public function run(bool $dryRun = false, bool $force = false): CheckResult
+    {
+        $now = new DateTimeImmutable();
+        $warnings = [];
+        $errors = [];
+        if (!$dryRun) {
+            $this->settings->setValue('last_check', $now->getTimestamp());
+
+            // Abgebrochenen Vorlauf erkennen, BEVOR dieser Lauf selbst abbrechen könnte.
+            $started = $this->settings->timestamp('run_started');
+            if (null !== $started && $started <= $now->getTimestamp() - self::STALE_RUN_MINUTES * 60) {
+                $warnings = [...$warnings, ...$this->recordFailure('Der vorige Prüflauf wurde nicht beendet (z. B. Speicher- oder Zeitlimit von PHP überschritten).', $now)];
+            }
+            $this->settings->setValue('run_started', $now->getTimestamp());
+        }
+
+        // --- Quellen, getrennt abgefragt --------------------------------------
+        $candidates = [];
+        $core = null;
+        try {
+            $candidates = $this->installer->addonCandidates();
+        } catch (Throwable $e) {
+            $errors[] = 'AddOns: ' . TextSanitizer::text($e->getMessage());
+            $this->log($e, $dryRun);
+        }
+        try {
+            $core = $this->installer->coreCandidate();
+        } catch (Throwable $e) {
+            $errors[] = 'Core: ' . TextSanitizer::text($e->getMessage());
+            $this->log($e, $dryRun);
+        }
+
+        if (2 === count($errors)) {
+            return $this->failed(implode(' | ', $errors), $now, $dryRun);
+        }
+
+        $advisories = [];
+        $advisoryError = null;
+        if (null !== $core) {
+            try {
+                $advisories = $this->advisorySource->coreAdvisories();
+            } catch (Throwable $e) {
+                $advisoryError = TextSanitizer::text($e->getMessage());
+                $warnings[] = 'Advisories (Packagist) nicht abrufbar: ' . $advisoryError;
+            }
+        }
+
+        // --- Einstufen und planen ---------------------------------------------
+        $analyzer = new Analyzer(new Detector(), Versions::comparator());
+        $findings = [];
+        foreach (null === $core ? $candidates : [$core, ...$candidates] as $candidate) {
+            /** @var Candidate $candidate */
+            $finding = $analyzer->analyze($candidate, Candidate::TYPE_CORE === $candidate->type ? $advisories : []);
+            if (null !== $finding) {
+                $findings[] = $finding;
+            }
+        }
+
+        $planner = new NotificationPlanner(
+            new NotificationPolicy($this->settings->interval()),
+            new ExclusionList($this->settings->exclusionKeys()),
+            $this->settings->minLevel(),
+        );
+        $state = $this->settings->state();
+        $kept = [];
+        $missingType = null === $core ? Candidate::TYPE_CORE : Candidate::TYPE_ADDON;
+        if ([] !== $errors) {
+            // Teilausfall: Zustand der nicht abgefragten Hälfte behalten, sonst gälten deren Befunde als erledigt.
+            $kept = array_filter($state, static fn (string $key): bool => str_starts_with($key, $missingType . ':'), ARRAY_FILTER_USE_KEY);
+        }
+        $plan = $planner->plan($findings, $state, $now);
+
+        // --- Senden -------------------------------------------------------------
+        $recipients = $this->recipientResolver->resolve($this->settings->recipientsMode());
+        if ([] === $recipients) {
+            $warnings[] = 'Keine Empfänger: weder Fehler-Adresse noch Admins mit E-Mail-Adresse.';
+        }
+
+        $sent = false;
+        if (!$dryRun && ($plan->due || $force) && [] !== $plan->open && [] !== $recipients) {
+            try {
+                $this->mailer->sendFindings($plan->open, $recipients);
+                $sent = true;
+            } catch (Throwable $e) {
+                rex_logger::logException($e);
+                $warnings[] = TextSanitizer::text($e->getMessage());
+            }
+        }
+
+        // --- Speichern ----------------------------------------------------------
+        if (!$dryRun) {
+            $this->settings->setState(array_merge($plan->stateAfter($sent), $kept));
+            $previous = [];
+            if ([] !== $errors) {
+                // Teilausfall: Befunde der nicht abgefragten Hälfte aus dem letzten Lauf behalten.
+                $previous = array_values(array_filter($this->settings->lastFindings(), static fn (Finding $f): bool => $f->type === $missingType));
+            }
+            $this->settings->setLastFindings([...$findings, ...$previous]);
+            $this->settings->setValue('advisory_error', $advisoryError);
+            if ([] === $errors) {
+                $this->settings->setValue('last_success', $now->getTimestamp());
+                $this->settings->setValue('last_error', null);
+                $this->settings->setValue('failing_since', null);
+                $this->settings->setValue('failure_notified', null);
+            } else {
+                $warnings = [...$warnings, ...$this->recordFailure(implode(' | ', $errors), $now)];
+            }
+            $this->settings->setValue('run_started', null);
+        }
+
+        return new CheckResult($findings, $plan->open, $plan->due, $sent, $recipients, [...$errors, ...$warnings]);
+    }
+
+    private function failed(string $error, DateTimeImmutable $now, bool $dryRun): CheckResult
+    {
+        $warnings = $dryRun ? [] : $this->recordFailure($error, $now);
+        if (!$dryRun) {
+            $this->settings->setValue('run_started', null);
+        }
+
+        return new CheckResult(warnings: $warnings, error: $error);
+    }
+
+    /**
+     * Merkt sich den Fehler und verschickt bei einem Dauerausfall höchstens einmal am Tag eine Warn-Mail.
+     *
+     * @return list<string> Warnungen (z. B. Mailversand gescheitert)
+     */
+    private function recordFailure(string $error, DateTimeImmutable $now): array
+    {
+        $error = TextSanitizer::text($error); // kann Text des Webservice enthalten
+        $this->settings->setValue('last_error', $error);
+
+        $failingSince = $this->settings->timestamp('failing_since');
+        if (null === $failingSince) {
+            $failingSince = $now->getTimestamp();
+            $this->settings->setValue('failing_since', $failingSince);
+        }
+
+        $policy = new FailureAlertPolicy(self::FAILURE_ALERT_AFTER_DAYS);
+        if (!$policy->shouldAlert($failingSince, $this->settings->timestamp('failure_notified'), $now->getTimestamp())) {
+            return [];
+        }
+
+        $recipients = $this->recipientResolver->resolve($this->settings->recipientsMode());
+        if ([] === $recipients) {
+            return [];
+        }
+        try {
+            $this->mailer->sendFailure($error, $this->settings->timestamp('last_success'), $recipients);
+            $this->settings->setValue('failure_notified', $now->getTimestamp());
+
+            return [];
+        } catch (Throwable $e) {
+            rex_logger::logException($e);
+
+            return [$e->getMessage()];
+        }
+    }
+
+    private function log(Throwable $e, bool $dryRun): void
+    {
+        if (!$dryRun) {
+            rex_logger::logException($e);
+        }
+    }
+}

@@ -1,0 +1,486 @@
+{
+  "schema": 1,
+  "source": "dump-20261205-051031.json",
+  "labels": {
+    "declared": "Autor kennzeichnet ausdrücklich einen Sicherheitsfix (Überschrift, Security-Fix, Sicherheitslücke/Schwachstelle geschlossen/behoben, CVE/GHSA)",
+    "suspected": "Fix einer Lückenart (CSRF, XSS, SQL-Injection …), aber nicht als Sicherheitsfix benannt",
+    "none": "kein Sicherheitsfix – auch wenn Sicherheitsvokabular vorkommt"
+  },
+  "cases": [
+    {
+      "id": "core@5.21.2",
+      "package": "core",
+      "version": "5.21.2",
+      "expected": "declared",
+      "borderline": false,
+      "reason": "Abschnitt '### Security' (Core-Format)",
+      "description": "REDAXO-Core 5.21.2 – 29.06.2026\r\n---------------------------\r\n\r\n### Security\r\n\r\n* `rex_list`: Sortier-Spalte wurde nicht validiert gegen die aktivierten sortierbaren Spalten (gemeldet von @de3erve-hunter) (@de3erve-hunter, @gharlan)\r\n\r\n### Bugfixes\r\n\r\n* JS: `scrollToAnchor` robuster bzgl. später Layout-Shifts (@aeberhard, @gharlan)\r\n* `rex_sql_table`: Unterschied zwischen `ensure` und `alter` klarer gemacht in PHPDocs (@gharlan)\r\n\r\n\r\nbe_style 3.8.1 – 29.06.2026\r\n--------------------------\r\n\r\n* SCSS: Nutzung Parent-Selector `&` in Dart-Sass-kompatibler Version (@tbaddade)\r\n* Button-Styling korrigiert (@tbaddade)\r\n\r\n\r\ninstall 2.14.1 – 29.06.2026\r\n---------------------------\r\n\r\n### Security\r\n\r\n* CSRF-Schutz für Addon-Update-ApiFunction fehlte (gemeldet von @de3erve-hunter) (@gharlan)\r\n\r\n\r\nmedia_manager 2.18.2 – 29.06.2026\r\n---------------------------\r\n\r\n### Security\r\n\r\n* Stored XSS via Type-Name in `mediaIsInUse` (gemeldet von @de3erve) (@gharlan)\r\n\r\n\r\nmediapool 2.18.2 – 29.06.2026\r\n---------------------------\r\n\r\n### Security\r\n\r\n* Stored XSS via Artikelname in `mediaIsInUse` und Dateinamen in Sync-Page (gemeldet von @de3erve-hunter) (@gharlan)\r\n\r\n\r\nmetainfo 2.12.2 – 29.06.2026\r\n---------------------------\r\n\r\n### Security\r\n\r\n* Stored XSS via `isMediaInUse` (@gharlan)\r\n\r\n\r\nphpmailer 2.17.2 – 29.06.2026\r\n---------------------------\r\n\r\n### Security\r\n\r\n* XSS via Debug/Error-Ausgabe (@gharlan)\r\n"
+    },
+    {
+      "id": "core@5.21.4",
+      "package": "core",
+      "version": "5.21.4",
+      "expected": "declared",
+      "borderline": false,
+      "reason": "'### Security' mit GHSA-Kennung, Fix in Systemaddons",
+      "description": "REDAXO-Core 5.21.4 – 03.08.2026\r\n---------------------------\r\n\r\n### Security\r\n\r\nDieses Release behebt Sicherheitslücken in den Addons `mediapool`, `metainfo` und `structure`. Ein Update wird allen Installationen empfohlen, Details stehen in den Changelogs der jeweiligen Addons.\r\n\r\n**Besonders dringend ist das Update für Installationen mit aktivem Plugin `structure/history`:** Dort war ohne Anmeldung eine Backend-Session für beliebige Accounts – auch für Administratoren – erlangbar ([GHSA-px8f-whj8-hrpq](https://github.com/redaxo/core/security/advisories/GHSA-px8f-whj8-hrpq)). Ist ein sofortiges Update nicht möglich, sollte das Plugin deaktiviert werden.\r\n\r\n\r\nmediapool 2.18.4 – 03.08.2026\r\n---------------------------\r\n\r\n### Security\r\n\r\n* Beim Verschieben mehrerer Medien wurde nur die Berechtigung für die Ziel-Kategorie geprüft, nicht für die Quell-Kategorie der Dateien; zudem waren in der Liste auch Medien auswählbar, für deren Kategorie keine Berechtigung besteht ([GHSA-j9mx-x52f-48cw](https://github.com/redaxo/core/security/advisories/GHSA-j9mx-x52f-48cw)) (gemeldet von @V-C-Williams) (@gharlan)\r\n* SVG-Uploads wurden erst in den Medienordner verschoben und dann bereinigt, wodurch der unbereinigte Inhalt kurzzeitig – und bei nicht abgeschlossener Bereinigung dauerhaft – öffentlich erreichbar war (Stored XSS) ([GHSA-2p3g-jr7p-qwwx](https://github.com/redaxo/core/security/advisories/GHSA-2p3g-jr7p-qwwx)) (gemeldet von @alhamrizvi-cloud) (@gharlan)\r\n* Media- und Medialist-Widget: Werte werden escaped ausgegeben, vorher war Stored XSS möglich ([GHSA-5wmj-5x79-rr87](https://github.com/redaxo/core/security/advisories/GHSA-5wmj-5x79-rr87)) (gemeldet von @V-C-Williams) (@gharlan)\r\n\r\n### Bugfixes\r\n\r\n* SVGs, die nicht geparst werden können, werden beim Upload mit einer Fehlermeldung abgelehnt statt als leere Datei gespeichert (@gharlan)\r\n\r\n\r\nmetainfo 2.12.4 – 03.08.2026\r\n---------------------------\r\n\r\n### Security\r\n\r\n* Fehlende CSRF-Prüfungen beim Speichern von Metafeldern ergänzt: Artikel-Metafelder in der Seitenleiste des Content-Bereichs sowie Kategorie- und Sprach-Metafelder (@gharlan)\r\n\r\n\r\nstructure 2.20.4 – 03.08.2026\r\n---------------------------\r\n\r\n### Security\r\n\r\n* History: Der temporäre Frontend-Login konnte ohne vorherige Authentifizierung gefälscht werden, wodurch sich für jeden bekannten Login-Namen – auch für Administratoren – eine Backend-Session erlangen ließ ([GHSA-px8f-whj8-hrpq](https://github.com/redaxo/core/security/advisories/GHSA-px8f-whj8-hrpq)) (gemeldet von @V-C-Williams) (@gharlan)\r\n* Content: Bei schreibenden Slice-Operationen (löschen, bearbeiten, verschieben, Status ändern) wurde nicht geprüft, ob der Slice zu dem Artikel gehört, für den die Kategorie-Berechtigung geprüft wurde; auf der Content-Seite fehlte zusätzlich die Prüfung der Sprach-Berechtigung ([GHSA-5m63-c3qx-wq8v](https://github.com/redaxo/core/security/advisories/GHSA-5m63-c3qx-wq8v)) (gemeldet von @V-C-Williams) (@gharlan)\r\n* Version: Die Frontend-Vorschau der Arbeitsversion prüfte nur, ob eine Backend-Session existiert, aber weder Kategorie- noch Sprach-Berechtigung; außerdem wurden auch per `REX_ARTICLE[]` eingebundene Artikel in der Arbeitsversion ausgegeben ([GHSA-v4m9-jvvr-83cx](https://github.com/redaxo/core/security/advisories/GHSA-v4m9-jvvr-83cx)) (@gharlan)\r\n* History: Das Auflisten und Wiederherstellen von Versionen sowie die Frontend-Vorschau prüften nicht die Berechtigung für den betroffenen Artikel und dessen Sprache ([GHSA-v4m9-jvvr-83cx](https://github.com/redaxo/core/security/advisories/GHSA-v4m9-jvvr-83cx)) (@gharlan)\r\n* Link- und Linklist-Widget: Werte werden escaped ausgegeben, vorher war Stored XSS möglich ([GHSA-5wmj-5x79-rr87](https://github.com/redaxo/core/security/advisories/GHSA-5wmj-5x79-rr87)) (gemeldet von @V-C-Williams) (@gharlan)\r\n\r\n"
+    },
+    {
+      "id": "core@5.21.5",
+      "package": "core",
+      "version": "5.21.5",
+      "expected": "declared",
+      "borderline": false,
+      "reason": "'### Security' mit GHSA-Kennung",
+      "description": "REDAXO-Core 5.21.5 – 06.10.2026\r\n---------------------------\r\n\r\n### Security\r\n\r\n* Package-API (`rex_api_package`) prüfte nicht, ob der Benutzer Admin ist; dadurch konnten Benutzer, denen in der laufenden Session die Admin-Rechte entzogen wurden, weiterhin Addons installieren, deinstallieren, aktivieren, deaktivieren und löschen ([GHSA-fw98-549m-whxx](https://github.com/redaxo/core/security/advisories/GHSA-fw98-549m-whxx)) (gemeldet von @AlpetGexha) (@gharlan)\r\n* Safe Mode: Aktivieren und Deaktivieren über den Parameter `safemode` erfordert ein gültiges CSRF-Token, vorher ließ sich der Safe Mode per präpariertem Link umschalten ([GHSA-423v-8x3h-gxr3](https://github.com/redaxo/core/security/advisories/GHSA-423v-8x3h-gxr3)) (gemeldet von @manus-pi, @AlpetGexha) (@gharlan)\r\n* Bei Passwortänderung werden auch Session-ID und Eingeloggt-bleiben-Key der aktuellen Session erneuert, sodass zuvor ausgegebene Werte nicht mehr gültig sind ([GHSA-mjjv-vffq-g5h6](https://github.com/redaxo/core/security/advisories/GHSA-mjjv-vffq-g5h6)) (gemeldet von @AlpetGexha) (@gharlan)\r\n\r\n### Bugfixes\r\n\r\n* Verzeichnisschutz-Check: \r\n  - Pro Tag wird nur noch ein Verzeichnis geprüft, da die Requests Tools wie fail2ban auslösen und so Backend-Benutzer aussperren konnten (@gharlan)\r\n  - Neue Config-Option `use_directory_protection_check`, um den täglichen Check abzuschalten (@gharlan)\r\n* Sporadischer Fehler „No clang found“, wenn der Cache parallel von einem anderen Request gelöscht wurde (@gharlan)\r\n* `rex_sql_table`:\r\n  - Spaltentypen und Default-Werte werden zwischen MySQL und MariaDB einheitlich normalisiert, sodass `ensure` nicht bei jedem Aufruf erneut Spalten ändert (@gharlan)\r\n  - Bei mehreren Datenbanken auf dem Server wurden Fremdschlüssel teils mit Spalten gleichnamiger Constraints aus anderen Datenbanken ausgelesen (@tyrant88)\r\n* Instance-Pool: Nicht gefundene Instanzen (z.B. `rex_article::get` mit nicht existierender ID) wurden nicht gecacht, sodass jeder Aufruf erneut DB bzw. Cache abfragte (@gharlan)\r\n* `rex_file::mimeType`: Der unter PHP 8.6 gelieferte MIME-Type `text/javascript` wird auf `application/javascript` normalisiert (@gharlan)\r\n* Die Library `voku/portable-utf8` ändert nicht mehr global die Encoding-Einstellungen, unter PHP 8.6 kam es dadurch zu Deprecated-Meldungen (@gharlan)\r\n* Session-Übersicht im Profil: Die aktuelle Session wird immer zuerst gelistet (@gharlan)\r\n* Metadaten aus der `package.yml` (Version, Supportpage, Name) werden in Addon-Liste, Hilfe- und Credits-Seite escaped ausgegeben (@gharlan)\r\n\r\n\r\nbackup 2.10.4 – 06.10.2026\r\n---------------------------\r\n\r\n### Security\r\n\r\n* Benutzer mit der Berechtigung `backup[export]`, aber ohne Admin-Rechte, können nur noch die REDAXO-Tabellen (mit Tabellenprefix) exportieren, ausgenommen `rex_user`, `rex_user_passkey` und `rex_user_session`; vorher waren alle Tabellen der Datenbank exportierbar, inklusive Passwort-Hashes und Eingeloggt-bleiben-Keys ([GHSA-phjc-vx3j-58r3](https://github.com/redaxo/core/security/advisories/GHSA-phjc-vx3j-58r3)) (gemeldet von @alham-rizvi, @AlpetGexha) (@gharlan)\r\n\r\n### Bugfixes\r\n\r\n* Dateinamen in der Import-Liste werden escaped ausgegeben (@gharlan)\r\n\r\n\r\ncronjob 2.12.2 – 06.10.2026\r\n---------------------------\r\n\r\n### Bugfixes\r\n\r\n* Englische Übersetzung korrigiert (@gharlan)\r\n\r\n\r\ninstall 2.14.3 – 06.10.2026\r\n---------------------------\r\n\r\n### Bugfixes\r\n\r\n* Versionen aus der `package.yml` werden auf der Upload-Seite escaped ausgegeben (@gharlan)\r\n\r\n\r\nmedia_manager 2.18.4 – 06.10.2026\r\n---------------------------\r\n\r\n### Bugfixes\r\n\r\n* WebP- und AVIF-Dateien, die GD nicht lesen kann (z.B. animierte WebP), führten zu einem TypeError statt zur regulären Not-found-Behandlung (@tyrant88)\r\n\r\n\r\nmediapool 2.18.5 – 06.10.2026\r\n---------------------------\r\n\r\n### Bugfixes\r\n\r\n* EPS-Dateien werden auch mit dem MIME-Type `image/x-eps` akzeptiert, den neuere `libmagic`-Versionen liefern (@gharlan)\r\n\r\n\r\nstructure 2.20.5 – 06.10.2026\r\n---------------------------\r\n\r\n### Bugfixes\r\n\r\n* History: Die Spalte `status` fehlte in der Install-Definition der History-Tabelle, sie wurde erst nachträglich am Tabellenende ergänzt; nun wird sie direkt an der richtigen Position angelegt (@gharlan)\r\n"
+    },
+    {
+      "id": "quick_navigation@9.3.1",
+      "package": "quick_navigation",
+      "version": "9.3.1",
+      "expected": "declared",
+      "borderline": false,
+      "reason": "deutsche Überschrift '### Sicherheit:'",
+      "description": "### Fix: Medien-Live-Suche bricht ab – „Call to undefined function …\\error_log()“ (#214)\n- Die Medien-Live-Suche rief bei jeder Suche `error_log()` auf (Debug-Reste). Ist die Funktion beim Hoster per `disable_functions` gesperrt, brach die Suche ab. Die Aufrufe sind entfernt; sie schrieben außerdem Suchbegriffe und SQL ins Server-Log.\n\n### Sicherheit: Medien-Live-Suche maskiert alle Werte\n- Titel, Dateinamen und Meldungen werden maskiert; Titel mit `'`, `\"` oder `<` brechen die Trefferliste nicht mehr.\n- „Übernehmen“ arbeitet mit `data`-Attributen statt Inline-JavaScript.\n- SVG-Vorschauen werden als Bild eingebunden statt als SVG-Markup.\n\n### Fix: Verzeichnisschutz-Check des Cores meldet `redaxo/null` als unsicher (#215)\n- `quick-navigation.js` überschrieb die globale `getCookie()` des Cores; die Hilfsfunktion heißt jetzt `quickNavigationGetCookie()`. Danke an @alexwenz."
+    },
+    {
+      "id": "consent_manager@4.5.6",
+      "package": "consent_manager",
+      "version": "4.5.6",
+      "expected": "declared",
+      "borderline": false,
+      "reason": "'SECURITY UPDATE – Dringend aktualisieren', Stored XSS",
+      "description": "## 🚨 SECURITY UPDATE - Dringend aktualisieren und upgraden!\n\nDiese Version behebt eine **kritische Stored XSS-Schwachstelle**, die von Telekom Security gemeldet wurde. Die Schwachstelle existierte seit der ersten Version des Addons und ermöglichte es Angreifern, über manipulierte Consent-Cookies bösartigen JavaScript-Code einzuschleusen.\n\n**Vielen Dank an die Deutsche Telekom Security GmbH** für die verantwortungsvolle Meldung dieser Schwachstelle.\n\n---\n\n### 🔒 Sicherheitsfix\n\n- **Stored XSS behoben**: Alle Cookie-Werte werden jetzt vor der Ausgabe im Debug-Widget escaped\n\n### ⚠️ Wichtiger Hinweis\n\nBitte aktualisieren Sie auf Version 5.x für aktuelle Features, verbesserte Barrierefreiheit und zukünftige Sicherheitsupdates."
+    },
+    {
+      "id": "media_manager@2.5.6",
+      "package": "media_manager",
+      "version": "2.5.6",
+      "expected": "declared",
+      "borderline": false,
+      "reason": "'### Security', Sicherheitslücke (Path Traversal) geschlossen",
+      "description": "Version 2.5.6 – 10.07.2018\r\n--------------------------\r\n\r\n### Security\r\n\r\n* Kritische Sicherheitslücke (Path Traversal) geschlossen (gemeldet von Matthias Niedung, https://hackerwerkstatt.com) (@gharlan)\r\n\r\n### Bugfixes\r\n\r\n* Es wurden unnötig Cache-Dateien erstellt, auch wenn keine Effekte angewandt wurden (@gharlan)\r\n\r\n\r\nVersion 2.5.5 – 21.06.2018\r\n--------------------------\r\n\r\n### Bugfixes\r\n\r\n* Effekt `convert2img`: Der Cli-`convert`-Befehl wurde teils nicht gefunden, obwohl vorhanden (@staabm)\r\n\r\n\r\nVersion 2.5.4 – 05.06.2018\r\n--------------------------\r\n\r\n* Sprachdateien aktualisiert\r\n\r\n\r\nVersion 2.5.3 – 03.01.2018\r\n--------------------------\r\n\r\n### Security\r\n\r\n* Kritische Sicherheitslücke bzgl. Pfadübergabe über URL-Parameter geschlossen (gemeldet von @patrickhafner, KNOX-IT GmbH) (@gharlan)\r\n\r\n### Bugfixes\r\n\r\n* Bei nicht existenten Bildern kam nicht das Error-Bild (@gharlan)\r\n\r\n\r\nVersion 2.5.2 – 22.12.2017\r\n--------------------------\r\n\r\n### Bugfixes\r\n\r\n* `rex_media_manager::create()` hat einen falschen Cache-Pfad genutzt (@gharlan)\r\n\r\n\r\nVersion 2.5.1 – 21.12.2017\r\n--------------------------\r\n\r\n### Bugfixes\r\n\r\n* Bei Nutzung von `setMediaPath` in Effekten griff das Caching teilweise nicht mehr richtig (@gharlan)\r\n* Es kam teilweise zu Warnungen, da die Exif-Daten nicht eingelesen werden konnten (@IngoWinter)\r\n* Nach Effektlöschung enthielten die Prios eine Lücke (@gharlan)\r\n\r\n\r\nVersion 2.5.0 – 07.11.2017\r\n--------------------------\r\n\r\n### Neu\r\n\r\n* Bilder werden automatisch gemäß Exif-Orientation-Wert gedreht (@gharlan)\r\n* header-Effekt: max-age bzw. immutable kann gesetzt werden (@gharlan)\r\n* Pro Type ein eigener Cache-Ordner (@gharlan)\r\n\r\n### Bugfixes\r\n\r\n* Bei Typen mit Effekten, die den Pfad anpassen (mediapath), wurden die Bilder bei jedem Aufruf neu erzeugt (@gharlan)\r\n* workspace: Es kam zu Fehlern, wenn nur ein Zielwert gesetzt wurde (@gharlan)\r\n* workspace/resize: Bedingte Eingabefelder wurden nie ausgeblendet (@gharlan)"
+    },
+    {
+      "id": "github_installer@1.6.0",
+      "package": "github_installer",
+      "version": "1.6.0",
+      "expected": "declared",
+      "borderline": false,
+      "reason": "englische Überschrift '### Security', SQL injection fixed",
+      "description": "### Security\n- Fixed a SQL injection via the unvalidated `type` request parameter on the upload page\n- Added CSRF protection (`rex_csrf_token`) to all state-changing actions: settings, repositories, modules, templates, classes, cache, upload\n- Fixed reflected XSS caused by unescaped exception messages in several backend pages\n- Added strict validation of class names before they are used in filesystem paths (defense against path traversal from repository content)\n- GitHub token is no longer rendered into the settings page HTML; added an explicit \"remove token\" option, leaving the field empty now keeps the existing token unchanged\n\n### Changed\n- Modules/templates without their own `key` now show a clear \"placeholder\" badge instead of looking like a real, portable key\n- The addon used to install classes into is now configurable (`class_install_addon` setting, default `project`) instead of being hardcoded\n- Reduced GitHub API calls for the module/template list by replacing exists-then-fetch with fetch-and-catch and removing a redundant duplicate README check (noticeably faster on a cold cache)\n- GitHub API errors now distinguish rate limiting, invalid/expired tokens, and network failures instead of one generic message\n- Cache files are now written atomically to avoid readers seeing a partially written file\n\n### Fixed\n- Removed dead/unused code (`InstallManager.php`, `UploadManager.php`, `upload_new.php`) that duplicated the live install/update logic\n- Fixed an undefined-variable warning and broken form title when uploading a class\n- Deduplicated the module/template/class existence-lookup logic that was copy-pasted across `RepositoryManager`, `NewInstallManager` and `UpdateManager` into a shared `TableHelper`\n- Fixed a silent failure path where a failed backup-restore during a class update could lose both the update and the backup\n- Translated remaining hardcoded German UI strings so the English locale displays correctly"
+    },
+    {
+      "id": "ffmpeg@5.0.0",
+      "package": "ffmpeg",
+      "version": "5.0.0",
+      "expected": "declared",
+      "borderline": false,
+      "reason": "'### Sicherheit' mit CSRF-Lücke",
+      "description": "### Neue Features\n- **Schnitt-Editor** statt des bisherigen Trimmers (nach dem Vorbild des AddOns video_editor für REDAXO 6): Zeitleiste mit Vorschaubildern, teilen, Abschnitte entfernen, Ränder ziehen, rückgängig, mehrere Teile auf einmal herausschneiden; **schnell** (ohne Neuberechnung, ab Schlüsselbild – die Zeitleiste zeigt, was mitkommt) oder **genau** (bildgenau); Ergebnis als neue Datei oder anstelle des Originals; läuft als Hintergrund-Auftrag. Alle bisherigen Funktionen bleiben: Ton entfernen, Ping-Pong-Schleife (und Ping-Pong-Vorschau), Bereichstest, Schleifen-Vorschau, Poster-Bild, Strg+S/Strg+E, Dateinamen `web_trimmed_…`.\n- **Untertitel und Kapitel**: neue Seite „Untertitel“ mit Editor und Live-Vorschau, Import von WebVTT/SRT, alle Einträge verschieben; mehrere Spuren je Video (Untertitel, Untertitel für Gehörlose, Kapitel, je Sprache), gespeichert als gesäubertes WebVTT im Medienpool und mit dem Video verknüpft. Beim Schneiden werden sie mitgeschnitten. Für die Website: `VideoInfo::tracks()` / `VideoInfo::trackTags()`, Auslieferung als `text/vtt`.\n- **Automatische Optimierung**: Neue Videos werden direkt nach dem Hochladen und per Cronjob auf eine Standardgröße (Full HD, HD oder Klein) gebracht und webtauglich gemacht. Bearbeitet wird nur, was es nötig hat (zu groß, zu hohe Datenrate, Codec/Farbformat, fehlender Fast Start). Ersetzt wird nur, wenn die Datei kleiner wird oder das Original in Browsern nicht zuverlässig abspielt; fehlt nur Fast Start, wird verlustfrei umsortiert. Der Cronjob wird beim Einschalten automatisch angelegt; Konsolenbefehl `ffmpeg:optimize [--wait]`.\n- **Eigene Workflows**: Warteschlange `Queue::add()` (Aufträge laufen nacheinander) und Erweiterungspunkte `FFMPEG_JOB_COMMAND`, `FFMPEG_JOB_DONE`, `FFMPEG_AUTO_OPTIMIZE` – z. B. mehrere Fassungen nach jedem Upload, siehe README.\n- **Einfache Einstellungen statt FFmpeg-Kommandos**: Größe, Qualität und Ton je Modus („Optimieren“ / „Webversion erstellen“), neue Ton-Option „Lautstärke angleichen“ (−16 LUFS). Frühere Einstellungen werden übernommen.\n- Links „Video schneiden“ und „Untertitel“ in der Detailansicht jedes Videos im Medienpool.\n- README auf Deutsch (`README.de.md`) und Englisch (`README.md`), die Hilfe im Backend zeigt die Sprache des Backends.\n\n### Nicht mehr enthalten (Breaking Changes)\n- Das Eingabefeld für eigene FFmpeg-Kommandos entfällt; gespeicherte Kommandos werden durch die passenden Optionen ersetzt.\n- `Presets::all()` entfällt (`Presets::build()`, `Presets::command()`, `Presets::settings()` statt dessen).\n- Die API `ffmpeg_convert` ist nur noch im Backend und mit CSRF-Token erreichbar (siehe Sicherheit). Eigene Aufrufe aus dem Backend brauchen `rex.ffmpeg_api` bzw. `Converter::getUrlParams()`; `Converter::startOverwriteJob()`/`pollJob()` (MediaPlace) bleiben unverändert.\n- Benötigt ffmpeg ab 4.3.\n\n### Sicherheit\n- `ffmpeg_convert` war über das Frontend erreichbar und ohne CSRF-Schutz: Eine fremde Webseite hätte im Namen eines angemeldeten Redakteurs Konvertierungen starten und Originale überschreiben können. Jetzt: nur Backend, CSRF-Token, Recht `ffmpeg[]` und Medienpool-Recht für die Kategorie. Dasselbe gilt für die neuen APIs `ffmpeg_editor` und `ffmpeg_stream`; öffentlich ist nur `ffmpeg_track` (nur verknüpfte `.vtt`-Dateien, beachtet `rex_media::isPermitted()`).\n\n### Verbesserungen\n- **Videos werden nie vergrößert**: Die Auflösungs-Presets haben kleinere Videos bisher hochskaliert (z. B. 720p → 1080p), ebenso die Media-Manager-Effekte „Video zu Vorschau“ und „Video zu WebP“. Hochformat wird richtig begrenzt (1080 × 1920 statt 607 × 1080).\n- **Fast Start immer**: alle Umwandlungen und der Schnitt schreiben den Index an den Dateianfang – Videos starten im Browser sofort.\n- Immer browsertaugliches Farbformat (yuv420p), Stereo-Ton, nur die erste Bild- und Tonspur (Smartphone-Videos mit Metadaten-Spuren scheiterten sonst), H.264 High Profile, Lanczos-Skalierung; Argumente einzeln maskiert.\n\n### Bugfixes\n- Wurde der Browser während einer Konvertierung geschlossen, wurde das Ergebnis nie übernommen und der Auftrag nach 30 Minuten als „verwaist“ abgebrochen. Fertige Aufträge werden jetzt bei jedem Backend-Aufruf, vom Cronjob und vom Konsolenbefehl übernommen.\n- Lange Konvertierungen (über 30 Minuten), die niemand im Browser verfolgte, galten als verwaist, obwohl ffmpeg noch lief.\n- Poster-Bild: Der Eintrag in den Medienpool scheiterte ab REDAXO 5.18 (Pflichtfeld `revision`); das Bild landet jetzt in der Kategorie des Videos.\n\n\n![FOR FFmpeg](https://raw.githubusercontent.com/FriendsOfREDAXO/ffmpeg/assets/ffmpeg-title.png)"
+    },
+    {
+      "id": "adminer@4.0.1",
+      "package": "adminer",
+      "version": "4.0.1",
+      "expected": "declared",
+      "borderline": false,
+      "reason": "GHSA-Kennungen der mitgelieferten Bibliothek",
+      "description": "## Vendor-Update: Adminer 6.0.1 → 6.0.2\n\nUpstream security fixes in this release:\n- Verify all parts of the server name before connecting (GHSA-rwxg-xph9-82cj)\n- Sanitize the connection id returned by the server (GHSA-7c5h-q78c-fpxx, XSS)\n- Print only errors from ClickHouse (GHSA-77qq-q8fv-x45v)\n- Print only errors from Elasticsearch (GHSA-q8h3-4cx4-prgm)\n\nPlus various upstream bug fixes and UI improvements — see [Adminer 6.0.2 release notes](https://github.com/vrana/adminer/releases/tag/v6.0.2).\n\n**Compatibility:** Reviewed against this addon's REDAXO integration (custom `Adminer` class overrides, session/CSRF handling in `pages/index.php`). No changes were needed — none of the overridden methods or session mechanics are affected by the upstream update.\n\n**Full Changelog**: https://github.com/FriendsOfREDAXO/adminer/compare/4.0.0...4.0.1"
+    },
+    {
+      "id": "phpmailer@2.10.1",
+      "package": "phpmailer",
+      "version": "2.10.1",
+      "expected": "declared",
+      "borderline": false,
+      "reason": "'### Security', Security-Fix der mitgelieferten Bibliothek",
+      "description": "### Security\r\n\r\n* Update auf PHPMailer 6.4.1, inklusive Security-Fix: https://github.com/PHPMailer/PHPMailer/releases/tag/v6.4.1\r\n\r\n### Bugfixes\r\n\r\n* Einstellungen-Seite:\r\n    - `SMTPDebug`-Schalter wird von PHPMailer inzwischen auch bei anderen Versandmethoden verwendet, deswegen ist die Einstellung dazu nun immer sichtbar (@skerbis)\r\n    - E-Mail-Archivierung: `for`-Attribut für Label korrigiert (@aeberhard)\r\n"
+    },
+    {
+      "id": "download@1.0.1",
+      "package": "download",
+      "version": "1.0.1",
+      "expected": "declared",
+      "borderline": false,
+      "reason": "Fließtext 'potentielle Sicherheitslücke geschlossen'",
+      "description": "• Eine potentielle Sicherheitslücke geschlossen, bitte unbedingt updaten. (Kein Breaking-Change)\r\n• Weitere Sprachen hinzugefügt"
+    },
+    {
+      "id": "be_password@3.0.0",
+      "package": "be_password",
+      "version": "3.0.0",
+      "expected": "declared",
+      "borderline": false,
+      "reason": "Fließtext 'Potenzielle Sicherheitslücken wurden geschlossen'",
+      "description": "> Technisch runderneuerte und zukunftsfähige Version, möglich gemacht von @christophboecker 👏 und @skerbis 👏. Potenzielle Sicherheitslücken wurden geschlossen, das Upgrade wird empfohlen.\r\n\r\n## What's Changed\r\n* uses: actions/checkout@v3 by @alxndr-w in https://github.com/FriendsOfREDAXO/be_password/pull/29\r\n* Add comprehensive GitHub Copilot instructions for REDAXO addon development by @Copilot in https://github.com/FriendsOfREDAXO/be_password/pull/38\r\n* Update README.md with comprehensive German documentation by @Copilot in https://github.com/FriendsOfREDAXO/be_password/pull/40\r\n* Fix critical security vulnerabilities and code quality issues in be_password addon by @Copilot in https://github.com/FriendsOfREDAXO/be_password/pull/36\r\n* Kleinere Bugs beheben by @christophboecker in https://github.com/FriendsOfREDAXO/be_password/pull/43\r\n* Add core language support (Spanish, Italian, Dutch, Portuguese, Russian, Swedish) and fix English translations by @Copilot in https://github.com/FriendsOfREDAXO/be_password/pull/50\r\n* Views in Fragments transformiert, überflüssigen/ungenutzten Code entfernt by @christophboecker in https://github.com/FriendsOfREDAXO/be_password/pull/47\r\n* Rename database table from `user_passwordreset` to `be_password` following REDAXO conventions by @Copilot in https://github.com/FriendsOfREDAXO/be_password/pull/51\r\n* Update Copilot instructions to reflect version 3.0.0 breaking changes by @Copilot in https://github.com/FriendsOfREDAXO/be_password/pull/53\r\n* SQL-Abfragen überarbeitet by @christophboecker in https://github.com/FriendsOfREDAXO/be_password/pull/54\r\n\r\n## New Contributors\r\n* @Copilot made their first contribution in https://github.com/FriendsOfREDAXO/be_password/pull/38\r\n* @christophboecker made their first contribution in https://github.com/FriendsOfREDAXO/be_password/pull/43\r\n\r\n**Full Changelog**: https://github.com/FriendsOfREDAXO/be_password/compare/2.0.1...3.0.0"
+    },
+    {
+      "id": "demo_community@4.1.1",
+      "package": "demo_community",
+      "version": "4.1.1",
+      "expected": "declared",
+      "borderline": false,
+      "reason": "'Security-Fix', Schwachstelle gemeldet",
+      "description": "## 4.1.1 – 18.06.2023\r\n\r\n**Achtung** Security-Fix für die Community-Demo\r\n\r\nDie Schwachstelle wurde uns von Tim Conrad gemeldet @Tim-Conrad. Vielen Dank dafür!\r\n\r\n### Bugfixes\r\n\r\n* Die Benutzerdaten wurden bei der Ausgabe auf der Website nicht escaped! Dadurch ist ein XSS-Angriff möglich!\r\n  * Template `05 . TEMPLATE` - Ausgabe der Benutzerdaten mit rex_escape()\r\n  * Modul `05 . Neueste User` - Ausgabe der Benutzerdaten mit rex_escape()"
+    },
+    {
+      "id": "feeds@6.2.0",
+      "package": "feeds",
+      "version": "6.2.0",
+      "expected": "declared",
+      "borderline": false,
+      "reason": "'SQL-Injection-Schwachstellen behoben' (unter 'Performance'!)",
+      "description": "## 6.2.0 - 2026-02-05\r\n\r\n### Neue Features\r\n\r\n- **Archiviert-Status**: Einträge können jetzt in 3 Zuständen existieren: Online (1), Offline (0), Archiviert (2)\r\n  - Archivierte Einträge werden standardmäßig ausgeblendet (nur mit Status-Filter sichtbar)\r\n  - Status-Auswahl als Bootstrap Selectpicker mit REDAXO-typischen Farben und Icons\r\n- **Status-Filter**: Dropdown-Filter im Einträge-Bereich zum Filtern nach Status (Alle/Online/Offline/Archiviert)\r\n- **Content-Preview**: Tooltip-Vorschau des Contents beim Hover über Titel (erste 200 Zeichen)\r\n- **Duplicate Detection**: Automatische Erkennung doppelter URLs beim Fetch mit Warning-Log\r\n- **Stream Health-Check**: Button zum Testen der Erreichbarkeit von Stream-URLs (RSS, YouTube, Podcast, iCal)\r\n- **Konfigurierbare Einstellungen**: Neue Settings-Seite für HTTP-Timeouts, Media-Größen und Log-Level\r\n- **Granulare Berechtigungen**: Separate Rechte für Streams-Verwaltung (`feeds[streams]`) und Einträge-Bearbeitung (`feeds[items]`)\r\n- **Medien-Lightbox**: Klickbare Thumbnails öffnen Original-Bilder in Lightbox-Overlay\r\n\r\n### Verbesserungen\r\n\r\n- **Performance**: SQL-Injection-Schwachstellen behoben, Prepared Statements verwendet\r\n- **Performance**: N+1 Query-Problem in `getPreloadedItems()` eliminiert durch Batch-Loading\r\n- **Performance**: Composite Index `stream_status_date` für schnellere Queries\r\n- **HTTP-Caching**: Etag und Last-Modified Header für effiziente Feeds-Abfrage\r\n- **UI/UX**: Optimierte Einträge-Ansicht mit besserer Spaltenaufteilung und kürzeren Texten\r\n- **UI/UX**: Einträge-Seite ist jetzt die Standard-Startseite des AddOns\r\n- **UI/UX**: Status-Auswahl mit Bootstrap Selectpicker, REDAXO-Farben (grün/rot/grau) und Icons\r\n- **Fehlerbehandlung**: Konfigurierbare Timeouts und besseres Error-Handling bei Netzwerkfehlern\r\n- **Backward Compatibility**: Deprecated Klassen werden automatisch geladen (Issue #253)\r\n- **Kompatibilität**: Symfony HTTP Client auf 6.4/7.x downgraded für REDAXO Core-Kompatibilität\r\n- **CSP**: Inline-Scripts und Styles mit Nonce-Attributen für Content Security Policy\r\n\r\n### Bugfixes\r\n\r\n- Array-to-string Conversion Warnings in Settings-Page behoben\r\n- Undefined array key Warnings in `Item::createFromDbRow()` behoben\r\n- Medienanzeige in Einträge-Liste repariert\r\n- TransportException bei DNS-Fehlern besser abgefangen\r\n\r\n### Datenbank\r\n\r\n- `rex_feeds_item.status` auf `tinyint(4)` erweitert für 3 Status-Zustände\r\n- Neuer Composite Index `stream_status_date` für Performance-Optimierung"
+    },
+    {
+      "id": "adminer@4.0.5",
+      "package": "adminer",
+      "version": "4.0.5",
+      "expected": "declared",
+      "borderline": false,
+      "reason": "'u. a. Sicherheitsfix' in Klammern beim Vendor-Update",
+      "description": "* Vendor-Update 6.2.0 → 6.3.0 (u. a. Sicherheitsfix: die CSRF-Prüfung wird nicht mehr übersprungen, wenn Login-Daten mitgeschickt werden – Regression aus 6.0.1; neue Suche nach Tabellen und Datenbanken per Strg+K bzw. ⌘K; lange JSON-Werte werden beim Bearbeiten ohne PCRE-JIT nicht mehr durch NULL ersetzt; Datei-Uploads bis `max_allowed_packet`; Weiterleitung nach POST per HTTP 303)"
+    },
+    {
+      "id": "media_srcset@2.2.1",
+      "package": "media_srcset",
+      "version": "2.2.1",
+      "expected": "declared",
+      "borderline": false,
+      "reason": "knapp: 'Security Fixes … possible XSS'",
+      "description": "Security Fixes @alexwenz \r\nFixed some possible XSS"
+    },
+    {
+      "id": "myevents@2.2.2",
+      "package": "myevents",
+      "version": "2.2.2",
+      "expected": "declared",
+      "borderline": false,
+      "reason": "nur drei Wörter: 'fix security issue'",
+      "description": "fix security issue"
+    },
+    {
+      "id": "ycom@4.4.2",
+      "package": "ycom",
+      "version": "4.4.2",
+      "expected": "declared",
+      "borderline": false,
+      "reason": "Aufzählungspunkt 'Security Issues in php-saml und xmlseclibs' (Bibliothek, ohne Überschrift) – ausdrücklich benannt",
+      "description": "Version 4.4.2 - 16.12.2025\r\n--------------------------\r\n\r\n* Umbau der Statuswerte eines Users. Nun in der Klasse verfügbar. Danke alxndr-w\r\n* Composer aktualisiert. Security Issues in php-saml und xmlseclibs\r\n* Cookie Laufzeit nun auf 0 Sekunden/Deaktivierbar möglich"
+    },
+    {
+      "id": "d2u_news@1.2.1",
+      "package": "d2u_news",
+      "version": "1.2.1",
+      "expected": "declared",
+      "borderline": false,
+      "reason": "Aufzählungspunkt '* Security: SQL-Injection-Härtung …' plus 'CSRF-Schutz … ergaenzt'",
+      "description": "* Backend: Abbrechen-Buttons in News-, Kategorien-, Messen- und Newsartenformularen fuehren jetzt wieder zur Liste.\r\n* Backend: Beim Löschen von News kann ein verlinkter REDAXO-Artikel nach zusätzlicher Bestätigung ebenfalls gelöscht werden.\r\n* Backend: CSRF-Schutz fuer Speichern-, Loesch- und Statusaktionen der Newsverwaltung ergaenzt.\r\n* Backend: CSRF-Schutz fuer Modul-Installation, -Update und -Deinstallation auf der Setup-Seite ergaenzt.\r\n* Security: SQL-Injection-Härtung in <code>News::save()</code>, <code>Category::save()</code>, <code>Type::save()</code>, <code>Fair::save()</code> sowie im Media-In-Use-Extension-Point in <code>boot.php</code>; Werte werden jetzt über <code>rex_sql</code> Bind-Parameter bzw. <code>setValue()</code> übergeben statt per <code>addslashes</code>/Stringkonkatenation.\r\n* Security XSS Module 40-1 bis 40-6: Backend-Heading, News-Titel, Bildunterschriften, Mediennamen, Messennamen/Stadt/Länderkennung, Kategorie- und Typennamen sowie URLs werden jetzt durchgängig über <code>rex_escape()</code> bzw. <code>rex_escape(..., 'html_attr')</code> escaped. Bildquellen werden zusätzlich über <code>rawurlencode</code> abgesichert. <code>REX_VALUE</code>-Zähler werden strikt nach <code>int</code> gecastet."
+    },
+    {
+      "id": "d2u_linkbox@1.6.3",
+      "package": "d2u_linkbox",
+      "version": "1.6.3",
+      "expected": "declared",
+      "borderline": false,
+      "reason": "Aufzählungspunkt '* Security/Bugfix:' – gebundene Parameter, verhindert SQL-Injection",
+      "description": "* Bugfix: Die BS4-Module 24-3 (Farbboxen mit seitlichem Bild), 24-4 (Slider) und 24-5 (Text neben Bild) zeigten die im Backend gewählte Hintergrundfarbe nicht mehr an. Ihre <code>style.css</code> wurde beim Umstieg auf das <code>data-linkbox-*</code>/CSS-Variablen-System nicht angepasst und nutzt jetzt <code>var(--linkbox-bg-color)</code> (inkl. Dark-Mode und Pfeil-Border bei 24-3). Modul-Revisionen entsprechend erhöht.\r\n* Bugfix: Die Backend-Seiten Einstellungen und Setup waren nicht mehr aufrufbar (<code>Failed opening required '.../pages/settings.php'</code>), weil die zugehörigen Inhaltsdateien <code>pages/settings.php</code> und <code>pages/setup.php</code> versehentlich gelöscht worden waren, während die Wrapper-Dateien sie weiterhin eingebunden haben. Der Seiteninhalt steht jetzt direkt in <code>pages/settings.settings.php</code> und <code>pages/settings.setup.php</code> (kein <code>require</code> mehr).\r\n* Security/Bugfix: Die <code>save()</code>-Methode in <code>lib/Linkbox.php</code> verwendet jetzt durchgaengig gebundene Parameter statt SQL-String-Konkatenation (u. a. <code>link_type</code>, <code>document</code>, <code>external_url</code>, <code>picture</code>, <code>pictogram</code>, <code>background_color</code>, <code>online_status</code> sowie die Sprachfelder); IDs werden nach <code>int</code> gecastet. Verhindert SQL-Injection und <code>rex_sql_exception</code> bei Werten mit Anfuehrungszeichen."
+    },
+    {
+      "id": "activity_log@1.0.0-beta1",
+      "package": "activity_log",
+      "version": "1.0.0-beta1",
+      "expected": "suspected",
+      "borderline": false,
+      "reason": "'XSS-Fixes in EP-Handlern' (Beta)",
+      "description": "> **⚠ Beta-Release** – Nicht für Produktionsumgebungen empfohlen. Feedback und Bugreports willkommen!\n\n## Was ist neu\n\n- **Namespace-Migration** – alle Klassen unter `FriendsOfRedaxo\\ActivityLog\\`. Alte Klassennamen bleiben als BC-Stubs erhalten, bestehender Code funktioniert weiterhin.\n- **Neue Spalte `source`** – speichert die Herkunft jedes Log-Eintrags (z. B. `article`, `media`, `yform`). Eigene Addons können `->source('mein-addon')` nutzen.\n- **Erweitertes Filter-Formular** – Freitextsuche, Filter nach Typ, Quelle und Benutzer, mit Persistenz über Paginierung und Lösch-Aktionen.\n- **Zeilenfarben je Log-Level** – farbliche Hervorhebung in Light- und Dark-Mode.\n- **User-Button nur für Admins**, `disable_for_admins`-Option, dynamische Source-Auswahl im Cronjob.\n- PHP **≥ 8.2** erforderlich.\n\n## Bugfixes\n\n- `clang_id` Undefined array key (#46)\n- `rex_sql_exception` beim Löschen von Artikeln/Kategorien\n- XSS-Fixes in EP-Handlern\n- `TypeError` in PHPUnit mit BC-Stub (`?static` → `?self`)\n\n---\n\n## 🧪 Bitte in der Beta testen\n\n- [ ] Bestehenden Code mit alten Klassennamen (`rex_activity` etc.) – funktioniert der BC-Stub?\n- [ ] Neue `source`-Spalte: erscheint sie korrekt in der Übersicht und im Cronjob-Dropdown?\n- [ ] Filter: Suche, Typ, Quelle, Benutzer – bleiben Filter beim Blättern und Löschen erhalten?\n- [ ] Dark-Mode: Zeilenfarben und UI korrekt dargestellt?\n- [ ] Cronjob: löscht er nur Einträge der gewählten Quelle?\n- [ ] Addons die eigene `->source()` setzen – tauchen sie im Cronjob-Dropdown auf?\n- [ ] Migration von früheren Versionen (DB-Upgrade via `install.php`)"
+    },
+    {
+      "id": "hyphenator@2.0.0",
+      "package": "hyphenator",
+      "version": "2.0.0",
+      "expected": "suspected",
+      "borderline": false,
+      "reason": "'CSRF-Schutz beim Speichern der Konfiguration ergänzt'",
+      "description": "## 2.0.0 - 2026-07-13\r\n\r\n### Highlights\r\n\r\n- Vollständige Modernisierung des AddOns auf eine aktuelle Architektur.\r\n- Neue primäre API über Namespace `FriendsOfRedaxo\\Hyphenator\\Hyphenator`.\r\n- HTML5-DOM-basierte Verarbeitung mit `Dom\\HTMLDocument` statt Regex-basierter Roh-HTML-Manipulation.\r\n- Fokus auf barriereärmere Ausgabe und kontrollierbare Ausschlussregeln.\r\n\r\n### Neue Features\r\n\r\n- Namespaced API als neuer Standard:\r\n  - `FriendsOfRedaxo\\Hyphenator\\Hyphenator::hyphenate()`\r\n  - `FriendsOfRedaxo\\Hyphenator\\Hyphenator::hyphenateHtml()`\r\n  - `FriendsOfRedaxo\\Hyphenator\\Hyphenator::hyphenateText()`\r\n- Legacy-Bridge bleibt erhalten:\r\n  - `class.hyphenator.php` delegiert auf die neue Namespaced-Class.\r\n- Sprachbehandlung verbessert:\r\n  - Locale-Normalisierung mit `ext-intl` (`Locale::canonicalize`, `Locale::parseLocale`).\r\n  - Sprachableitung pro HTML-Subtree über `lang`-Attribute.\r\n- Ausschlüsse deutlich erweitert:\r\n  - Ausgeschlossene HTML-Tags.\r\n  - Ausgeschlossene CSS-Klassen.\r\n  - Ausgeschlossene freie CSS-Selektoren (inkl. `#id`, `.klasse`, Pseudo-Selektoren).\r\n  - Ausgeschlossene Wörter (case-insensitive, zeilenweise oder kommagetrennt).\r\n  - Elementbasierte Opt-out-Attribute:\r\n    - `data-hyphenator-ignore`\r\n    - `data-hyphenator=\"off\"`\r\n- Neue Demo-Seite im Backend:\r\n  - Lange Testwörter und Fließtexte.\r\n  - Vorher/Nachher-Vergleich.\r\n  - Gerenderte Vorschau mit horizontaler Resize-Möglichkeit.\r\n  - Technische Markup-Ausgabe für Debugging.\r\n\r\n### Backend / Konfiguration\r\n\r\n- Konfigurationsseite erweitert um neue Felder:\r\n  - CSS-Selektor-Ausschlüsse.\r\n  - Wort-Ausschlüsse.\r\n- Verbesserte Eingabevalidierung:\r\n  - `leftMin` auf 1-10.\r\n  - `rightMin` auf 1-10.\r\n  - `wordMin` auf 2-50.\r\n- CSRF-Schutz beim Speichern der Konfiguration ergänzt.\r\n\r\n### Stabilität und Kompatibilität\r\n\r\n- Deprecation-Fixes für PHP 8.4:\r\n  - Null-sichere Verarbeitung von DOM-Attributwerten (`trim`/`strtolower`-Warnings behoben).\r\n- Defensive Behandlung ungültiger CSS-Selektoren in Ausschlusslisten.\r\n\r\n### Anforderungen\r\n\r\n- REDAXO >= 5.19.0\r\n- PHP >= 8.4\r\n- `ext-intl`\r\n- Composer-Dependency: `org_heigl/hyphenator` ^3.1"
+    },
+    {
+      "id": "live_preview@1.0.9",
+      "package": "live_preview",
+      "version": "1.0.9",
+      "expected": "suspected",
+      "borderline": false,
+      "reason": "'CSRF-Schutz für Toggle-API'",
+      "description": "- **Rechteprüfung für Zielartikel ergänzt**: `LivePreviewUrlApi` prüft nun zusätzlich zur Backend-Authentifizierung auch die Berechtigungen für den angefragten Artikel und die Sprache:\r\n\t- `clang`-Recht des Nutzers\r\n\t- Struktur-Kategorie-Recht des Zielartikels\r\n- **Sidebar-Rendering gehärtet**: Das Live-Preview-Panel wird nur gerendert, wenn der aktuelle Backend-Nutzer den Zielartikel in der gewählten Sprache auch wirklich sehen darf.\r\n- **Auth-Härtung**: APIs verwenden nun eine valide User-Erzeugung über `rex_backend_login::createUser()` statt einer reinen Session-Präsenzprüfung.\r\n- **CSRF-Schutz für Toggle-API**: Der Statuswechsel (aktiv/inaktiv) ist jetzt serverseitig mit CSRF-Token abgesichert."
+    },
+    {
+      "id": "bloecks@1.3.15",
+      "package": "bloecks",
+      "version": "1.3.15",
+      "expected": "suspected",
+      "borderline": false,
+      "reason": "'CSRF-Problematik gelöst' (Tabellenformat)",
+      "description": "1.3.15      REDAXO Mindestversion auf 5.5 angehoben, \r\nda die in 566f2c7 verwendete klasse rex_csrf_token erst seit redsaxo 5.5.0 existiert\r\n------------------------------------------------------------------------\r\nFolgende Versionen wurden deshalb offline gestellt\r\n1.3.14\t5.x\t- Traducción en castellano (#5, @nandes2062)\r\n1.3.13\t5.x\tD'n'd: CSRF-Problematik gelöst\r\nDanke @gharlan"
+    },
+    {
+      "id": "issue_tracker@1.4.1",
+      "package": "issue_tracker",
+      "version": "1.4.1",
+      "expected": "suspected",
+      "borderline": false,
+      "reason": "'SQL-Injection-Schutz: Whitelist-Validierung hinzugefügt'",
+      "description": "### Bugfixes\n- **E-Mail-Benachrichtigungen nur für Admins**: Nicht-Admin-Benutzer erhielten keine E-Mails, da die Berechtigungsprüfung per LIKE auf der role-Spalte nach Permission-Strings suchte statt nach Rollen-IDs. Berechtigungen werden jetzt korrekt über rex_user::hasPerm() geprüft.\n- **issue_tracker[issue_manager]** wird jetzt bei Benachrichtigungen berücksichtigt (fehlte vorher)\n- **Deaktivierte Benutzer** werden bei Benachrichtigungen korrekt ausgeschlossen (status = 1)\n- **SQL-Injection-Schutz**: Whitelist-Validierung für Notification-Typ hinzugefügt\n\nVollständiger Changelog: https://github.com/FriendsOfREDAXO/issue_tracker/blob/main/CHANGELOG.md"
+    },
+    {
+      "id": "jira_knowledgebase_sync@1.1.0-dev-2025-11-27",
+      "package": "jira_knowledgebase_sync",
+      "version": "1.1.0-dev-2025-11-27",
+      "expected": "suspected",
+      "borderline": false,
+      "reason": "englisch 'XSS sanitization' in PR-Liste",
+      "description": "## What's Changed\r\n* Modernize DOM parsing to PHP 8.4 Dom\\HTMLDocument API by @Copilot in https://github.com/ropaweb/jira_knowledgebase_sync/pull/22\r\n* Add curl timeouts, XSS sanitization, and fix cursor parsing in Sync.php by @Copilot in https://github.com/ropaweb/jira_knowledgebase_sync/pull/24\r\n* Rename fragment files from first/second to category/question by @Copilot in https://github.com/ropaweb/jira_knowledgebase_sync/pull/26\r\n* Resolve merge conflict: PHP 8.4 Dom\\HTMLDocument with XSS prevention by @Copilot in https://github.com/ropaweb/jira_knowledgebase_sync/pull/25\r\n* Reduce curl timeout values and extract to class constants by @Copilot in https://github.com/ropaweb/jira_knowledgebase_sync/pull/27\r\n* Remove dead code from getTypeName() after merge conflict by @Copilot in https://github.com/ropaweb/jira_knowledgebase_sync/pull/28\r\n* Update Sync.php by @AWqxKAWERbXo in https://github.com/ropaweb/jira_knowledgebase_sync/pull/21\r\n* Delete removed Jira Knowledgebase articles during sync by @Copilot in https://github.com/ropaweb/jira_knowledgebase_sync/pull/29\r\n\r\n## New Contributors\r\n* @Copilot made their first contribution in https://github.com/ropaweb/jira_knowledgebase_sync/pull/22\r\n\r\n**Full Changelog**: https://github.com/ropaweb/jira_knowledgebase_sync/compare/1.0.0...1.1.0-dev-2025-11-27"
+    },
+    {
+      "id": "avcal@3.0.0",
+      "package": "avcal",
+      "version": "3.0.0",
+      "expected": "suspected",
+      "borderline": false,
+      "reason": "'parametrisiert (kein SQL-Injection-Risiko)'",
+      "description": "## [3.0.0] – 2026-05-06\r\n\r\n### Breaking Changes\r\n- Alle Klassen wurden in den Namespace `FriendsOfRedaxo\\AvCal` verschoben\r\n- Hauptklasse `avcal` → `FriendsOfRedaxo\\AvCal\\Avcal` (`lib/Avcal.php`)\r\n- API-Klassen verwenden jetzt explizite Registrierung per `rex_api_function::register()` (REDAXO 5.17+)\r\n  - `rex_api_avcal_booking` → `FriendsOfRedaxo\\AvCal\\Api\\Booking`\r\n  - `rex_api_avcal_ical` → `FriendsOfRedaxo\\AvCal\\Api\\IcalExport`\r\n- Minimale REDAXO-Version: **5.17.1**, PHP: **8.2+**\r\n\r\n### Added\r\n- iCal-Export-Endpunkt (`rex-api-call=avcal_ical`) – Kalender als `.ics` abonnieren\r\n- Backend-Link zum iCal-Export auf der Kalenderseite\r\n- Englische Übersetzung (`lang/en_gb.lang`)\r\n- Dark-Mode-Unterstützung im Backend via CSS Custom Properties\r\n\r\n### Changed\r\n- Komplette Neuentwicklung der Hauptklasse mit modernem PHP 8.2 (`DateTimeImmutable`, `match`, Named Arguments)\r\n- Datenbankabfragen durchgehend parametrisiert (kein SQL-Injection-Risiko)\r\n- DB-Schema-Erstellung von `boot.php` in `install.php` verschoben (Anti-Pattern beseitigt)\r\n- Buchungszustands-Visualisierung von GIF-Bildern auf CSS-Gradienten mit Custom Properties umgestellt\r\n- Klickbare Tageszellen als `<button type=\"button\">` statt `<a href=\"#\">` (verhindert Alt+Klick-Download im Browser)\r\n- Navigation und Monatsbeschriftung nutzen `IntlDateFormatter` für lokalisierte Ausgaben\r\n- Backend-JS auf jQuery-Event-Delegation mit `$(document).on('rex:ready')` umgestellt\r\n\r\n### Fixed\r\n- Alt+Klick auf Kalendertag löste im Browser einen Datei-Download aus\r\n- Klick auf Tageszelle hatte nach Button-Wechsel keine Wirkung (falsches Event-Binding via nativen `addEventListener` statt jQuery `rex:ready`)\r\n- Doppeltes HTML-Escaping in iCal-URL führte zu `amp;object_id` statt `object_id` im Request\r\n\r\n### Removed\r\n- Statische GIF-Grafiken für Buchungszustände\r\n- Direktes Schreiben des DB-Schemas in `boot.php`"
+    },
+    {
+      "id": "media_manager_plus@2.2.1",
+      "package": "media_manager_plus",
+      "version": "2.2.1",
+      "expected": "suspected",
+      "borderline": false,
+      "reason": "Bibliothek aktualisiert, nur '(XSS)' als Hinweis",
+      "description": "# Media Manager Plus | Published on 17.08.2022 | Version 2.2.1\r\n\r\nNeue Lazysizes version (5.3.2) und Bug fixing\r\n\r\n> **Important:** Lazysizes von Version 4.0.0 auf 5.3.2 geupdatet (XSS), weitere Infos hier: https://snyk.io/test/npm/lazysizes/4.0.0\r\n\r\n## What's new\r\n\r\n* mmp::getLazyLoad() als neue Funktion zum einbetten der lazsysizes Library\r\n\r\n## Changes\r\n\r\n* lazysizes.min-5.3.2.js\r\n* Doku erweitert\r\n\r\nChangelog: https://github.com/FriendsOfREDAXO/media_manager_plus/pull/40"
+    },
+    {
+      "id": "d2u_guestbook@1.0.12",
+      "package": "d2u_guestbook",
+      "version": "1.0.12",
+      "expected": "suspected",
+      "borderline": false,
+      "reason": "'Fehler im Spamschutz und CSRF Schutz behoben' – Fehler im Schutzmechanismus zählt als Befund",
+      "description": "- Modul \"60-1 D2U Guestbook - Gästebuch mit Bootstrap 4 Tabs\": Fehler im Spamschutz und CSRF Schutz behoben.\r\n- Modul \"60-3 D2U Guestbook - Gästebuch ohne Tabs\": Fehler im Spamschutz und CSRF Schutz behoben."
+    },
+    {
+      "id": "api@1.2",
+      "package": "api",
+      "version": "1.2",
+      "expected": "suspected",
+      "borderline": false,
+      "reason": "Überschrift '### Hardening': Content-Disposition korrekt escaped (Achtung: 'CRUD-Lücken' meint Testlücken)",
+      "description": "## Version 1.2\n\n### Neue Endpoints\n- **Metainfo**: Felddefinitionen und Werte für Artikel/Kategorie/Medium/Sprache (Bearer + Backend-Session, mit Permission-Checks)\n- **User ↔ Rollen**: Verknüpfung jetzt als API-Endpoints\n- **Slice-CRUD**: Add/Update/Delete mit korrekt gefeuerten Extension Points\n- **Media-Upload**: Multipart-Upload ergänzt\n- **Clang-Metainfo**: Backend-Session-Variante (admin-only)\n- **Backend-APIs**: Spiegel-Routen (`backend/...`) für alle Bearer-Endpoints, Auth via REDAXO-Backend-Session\n- **Dashboard**: Backend-Page mit Strukturbaum, Artikel-/Kategorie-Anlage, Sibling-basierter Positionsauswahl\n\n### Verhalten an REDAXO-Core angeglichen\n- Extension Points feuern in Reihenfolge und mit identischen Param-Schlüsseln wie die Backend-Pages (Audit-Angleichung)\n- Article-List, Trailing-Slash und generisches Exception-Handling konsolidiert\n- Listen einheitlich über `ListHelper` (Pagination + Sort + Meta-Block) — Format vereinheitlicht über alle List-Endpoints\n- LIMIT/Offset MySQL-strict-mode-safe\n\n### Fixes\n- Article- und Category-Status-Endpoints korrigiert (#45)\n- Template-Attribute via API matchen jetzt den Install-Default (#34)\n- Template-GET nutzte versehentlich Tabellenname `rex_templatetemplate`\n- User/Rollen-Errors mit korrektem HTTP-Status (locale-unabhängig)\n- Media-Liste: `filter[category_id]=0` wird korrekt verarbeitet\n- `mediaIsInUse()` in try/catch — verhindert 500er durch fehlerhafte EP-Listener\n- Output-Buffering-Probleme im Dashboard behoben\n- `curl_close`-Deprecation aus Tests entfernt\n\n### Hardening / Aufräumen\n- `per_page` mit Maximal-Cap\n- `Content-Disposition` korrekt escaped\n- Refactor: `new Response(json_encode(...))` → `new JsonResponse(...)` (#18)\n\n### Tests\n- Backend-Admin-CRUD-Lücken nachgezogen (Slices, Roles-Dup, Media)\n- Metainfo-Roundtrips\n- Auth-Failure-Pfade, Pagination/Sort-Edges, Restricted-Token\n- Credentials/Settings über `tests/.env` statt fest in `config.php`\n\n### Doku\n- README mit aktuellen Endpunkt-Tabellen und Backend-Test-Spalten\n- CLAUDE.md: Exakt-Spiegel-Prinzip zwischen API und REDAXO-Core dokumentiert"
+    },
+    {
+      "id": "upkeep@3.1.2",
+      "package": "upkeep",
+      "version": "3.1.2",
+      "expected": "none",
+      "borderline": false,
+      "reason": "Funktion: neue Erkennungs-Signaturen für SQL-Injection",
+      "description": "- Intrusion Prevention: neue Signaturen für SQL-Injection in der Adresse, die bisher nicht erkannt wurden, weil sie ohne `SELECT … FROM` bzw. `UNION SELECT` auskommen:\n  - fehlerbasiert (`EXTRACTVALUE(…)`, `UPDATEXML(…)`), Zeichen-Verkettung (`CHR(113)||…`, `CHAR(113)+CHAR(…)`), zeitbasiert (`SLEEP(5)`, `PG_SLEEP`, `BENCHMARK`, `WAITFOR DELAY`) – kritisch, sofortige Sperre.\n  - Sonden: Spaltenzahl abtasten (`ORDER BY 1000--`), Bool-Vergleiche (`' AND 'x'='x`, `1 AND 1=1--`) – hoch.\n  - Gegen den Zugriffsverlauf einer großen Website geprüft (175.000 verschiedene Adressen): keine Fehltreffer.\n- Intrusion Prevention: Signaturen werden jetzt auch in Adressen gesucht, die nur `+`, `'` oder `-` enthalten. Mit `+` statt `%20` kodierte Angriffe (`?id=1+ORDER+BY+1--`) wurden vorher gar nicht erst geprüft."
+    },
+    {
+      "id": "upkeep@3.2.0",
+      "package": "upkeep",
+      "version": "3.2.0",
+      "expected": "none",
+      "borderline": false,
+      "reason": "Sperrlogik hinter Proxy korrigiert (Verfügbarkeit, keine Lücke)",
+      "description": "- Hinter einem CDN oder Proxy sperrte Upkeep den Proxy und damit alle Besucher, solange dessen Adresse nicht unter „Vertrauenswürdige Proxys“ eingetragen war: Alle Anfragen kamen scheinbar von wenigen Adressen, schon wenige Treffer oder das Anfragelimit lösten eine Sperre aus, und niemand konnte sich mehr anmelden. Neu:\n  - **Bekannte CDNs erkennen** (Einstellungen > Allgemein > Netzwerk, standardmäßig an): Anfragen aus den veröffentlichten Netzen von Cloudflare und Imperva (Incapsula) gelten mit der Adresse aus `CF-Connecting-IP` bzw. `Incap-Client-IP`. Diese Kopfzeilen setzt das CDN selbst. `X-Forwarded-For` wird dafür bewusst nicht ausgewertet, weil es sich über CDN-Dienste fälschen lässt.\n  - **Lokale Proxys erkennen** (standardmäßig an): Von Loopback, privaten Netzen und der eigenen Server-Adresse wird `X-Forwarded-For` übernommen, z. B. hinter nginx, Traefik oder einem Docker-Proxy. Für Intranets, deren Besucher direkt aus einem privaten Netz kommen, abschaltbar.\n  - Vertrauenswürdige Proxys und CDN-Adressen werden nie gesperrt, weder automatisch noch von Hand. Die verdächtige Anfrage selbst wird weiterhin abgewiesen.\n  - Bestehende automatische Sperren solcher Adressen hebt die Bereinigung auf (nach dem Update sofort). Manuelle Sperren bleiben.\n  - Hinweis in den Einstellungen, wenn die eigene Anfrage über einen Proxy kommt, den Upkeep nicht kennt.\n- `Incap-Client-IP` und `True-Client-IP` werden hinter eingetragenen Proxys ebenfalls ausgewertet.\n- Die Anzeige „Ihre IP-Adresse“ in den Einstellungen und die eigene Adresse, die bei der Installation in die erlaubten IPs übernommen wird, berücksichtigen jetzt den Proxy."
+    },
+    {
+      "id": "rexstan@1.0.51",
+      "package": "rexstan",
+      "version": "1.0.51",
+      "expected": "none",
+      "borderline": false,
+      "reason": "Funktion: 'detect possible sql injections'",
+      "description": "## What's Changed\r\n* detect possible sql injections by @staabm in https://github.com/FriendsOfREDAXO/rexstan/pull/155\r\n* support `array_map` based escaping by @staabm in https://github.com/FriendsOfREDAXO/rexstan/pull/162\r\n* rexstan tip: \"Wie mit dem Fehler `Function X not found.` umgehen?\" by @staabm in https://github.com/FriendsOfREDAXO/rexstan/pull/163\r\n\r\n\r\n**Full Changelog**: https://github.com/FriendsOfREDAXO/rexstan/compare/1.0.50...1.0.51"
+    },
+    {
+      "id": "rexstan@3.0.38",
+      "package": "rexstan",
+      "version": "3.0.38",
+      "expected": "none",
+      "borderline": false,
+      "reason": "nur Dependabot-Bumps",
+      "description": "## What's Changed\r\n* Bump phpstan/phpstan from 2.3.5 to 2.3.7 by @dependabot[bot] in https://github.com/FriendsOfREDAXO/rexstan/pull/1109\r\n* Bump staabm/phpstan-dba from 0.5.3 to 0.5.4 by @dependabot[bot] in https://github.com/FriendsOfREDAXO/rexstan/pull/1103\r\n* Bump phpstan/phpstan-phpunit from 2.1.1 to 2.1.2 by @dependabot[bot] in https://github.com/FriendsOfREDAXO/rexstan/pull/1105\r\n* Bump spaze/phpstan-disallowed-calls from 4.15.0 to 4.15.1 by @dependabot[bot] in https://github.com/FriendsOfREDAXO/rexstan/pull/1104\r\n\r\n\r\n**Full Changelog**: https://github.com/FriendsOfREDAXO/rexstan/compare/3.0.37...3.0.38"
+    },
+    {
+      "id": "consent_manager@5.7.0",
+      "package": "consent_manager",
+      "version": "5.7.0",
+      "expected": "none",
+      "borderline": false,
+      "reason": "'Sicherheits-Feature' = neue Funktion (Dry-Run)",
+      "description": "# Release Notes - Version 5.7.0 (09.07.2026)\r\n\r\nDiese Version bringt umfassende Verbesserungen am Theme-Editor, führt einen effizienteren Workflow für das Umbenennen von Schlüsseln ein und optimiert die Stabilität sowie die UX.\r\n\r\n---\r\n\r\n## 🎨 Theme-Editor & Live-Vorschau\r\nDer Theme-Editor wurde grundlegend überarbeitet, um eine direkte und präzisere Gestaltung zu ermöglichen:\r\n\r\n*   **Live-Vorschau:** Einführung eines Echtzeit-Editors, der Änderungen an Farben, Overlays, Backdrops und Details direkt im Backend sichtbar macht.\r\n*   **Detaillierte Konfiguration:**\r\n    *   **Gruppen-Header:** Separate Konfiguration für Hintergrund, Rahmen- und Schriftfarbe.\r\n    *   **Details-Button:** Umfassende Steuerung von Text, Hintergrund, Hover-Zuständen, Rahmenfarbe und -breite.\r\n    *   **Transparenz:** Ergänzung expliziter Transparenz-Optionen für Buttons (Normal & Hover).\r\n*   **Typografie:** Umstellung der Schriftgrößen auf `rem` und Integration eines optionalen Responsive-Typografie-Schalters mittels `clamp()`.\r\n*   **Komfort & Kontrast:**\r\n    *   Erweiterte automatische Farbvorschläge (Textfarbe basierend auf Hintergrund).\r\n    *   Präzisere Kontrastprüfung für Inhalts-Links (berücksichtigt nun den effektiven Tabellen-/Zeilenhintergrund).\r\n*   **Fixes:** Korrekte Anbindung der Inhalts-Linkfarbe und verbesserte Darstellung von Hover-Zuständen in der Live-Vorschau.\r\n\r\n## 🔄 Workflow & Usability\r\n*   **Optimierter Rename-Workflow:** \r\n    *   Schlüssel-Umbenennung erfolgt nun direkt in den jeweiligen Übersichtslisten (Dienste, Gruppen, Texte) – kein Umweg über die Settings nötig.\r\n    *   **Sicherheits-Feature:** Ein erfolgreicher „Dry-Run“ ist nun zwingend erforderlich, bevor Änderungen angewendet werden können. Der „Apply“-Button ist bis zur Prüfung deaktiviert.\r\n    *   **Transparenz:** Der Dialog zeigt nun Auswirkungen, Risiken und notwendige manuelle Nacharbeiten direkt an.\r\n*   **Settings-Bereinigung:** Der bisherige UID/Schlüssel-Rename-Block wurde aus den Settings entfernt, um redundante Workflows zu eliminieren.\r\n*   **UX Mehrsprachigkeit:** Das Panel „Sprach-Sync“ erscheint in den Settings nur noch, wenn tatsächlich mehr als eine Sprache konfiguriert ist.\r\n\r\n## 🛠️ Technische Optimierungen & Fixes\r\n*   **Google Consent Mode v2:** Optimierung der Einbindung (`defer`), um eine korrekte und rechtzeitige Initialisierung der `gtag('consent', 'default', ...)`-Befehle im `dataLayer` zu gewährleisten. (Danke an @tyrant88)\r\n\r\n## What's Changed\r\n* Google Consent Mode v2: consent-default synchron laden (defer entfernt) by @tyrant88 in https://github.com/FriendsOfREDAXO/consent_manager/pull/492\r\n\r\n\r\n**Full Changelog**: https://github.com/FriendsOfREDAXO/consent_manager/compare/5.6.11...5.7.0"
+    },
+    {
+      "id": "massif_media@1.0.9",
+      "package": "massif_media",
+      "version": "1.0.9",
+      "expected": "none",
+      "borderline": false,
+      "reason": "'Tab Sicherheit & Cache' = Name einer Einstellungsseite",
+      "description": "### Fixed\n\n- **REX_PIC / REX_VIDEO in block_peek-Vorschauen** werden wieder korrekt aufgelöst — keine doppelten Anführungszeichen / am ersten Leerzeichen abgeschnittenen Werte mehr. `EditorContentScanner::scan()` läuft jetzt zusätzlich über block_peeks `BLOCK_PEEK_OUTPUT`-Extension-Point (vor der srcdoc-Maskierung).\n- **„Metadata TTL\" und „Sentinel TTL\" (Tab Sicherheit & Cache) sind jetzt tatsächlich wirksam** — vorher inerte Formularfelder ohne Consumer. Neue `Config::metadataTtlSeconds()` / `sentinelTtlSeconds()`-Accessoren; `MetadataReader` verfällt `_meta`-Sidecars nach Alter (gute Einträge: 90 Tage Backstop, fehlgeschlagene Reads: kurze Sentinel-TTL, Default 60 s, mit Retry statt Dauer-`0×0`). SVG bleibt korrekt ein gültiger Eintrag (Diskriminator: `0×0` **und** Format unbekannt).\n\n### Removed\n\n- Vier ungenutzte `use`-Imports (reine Aufräumarbeit, keine Verhaltensänderung).\n\nVollständiges Changelog: siehe `CHANGELOG.md`."
+    },
+    {
+      "id": "cropper@3.0.7",
+      "package": "cropper",
+      "version": "3.0.7",
+      "expected": "none",
+      "borderline": false,
+      "reason": "'Null-Sicherheitsprobleme' = Typsicherheit",
+      "description": "## 3.0.0\r\n\r\n### Breaking Changes\r\n\r\n- Namespace-Umstellung aus PR #57: PHP-Klassen liegen jetzt unter `FriendsOfRedaxo\\Cropper` beziehungsweise in `FriendsOfRedaxo\\Cropper\\Cropper` für Klassen aus `lib/Cropper`.\r\n- Die bisherige jQuery-Cropper-1.x-Einbindung wurde durch Cropper.js 2.x ersetzt. Alte gebündelte Vendor-Dateien in `assets/js` wurden entfernt.\r\n- Vendor-Assets und Addon-eigene Assets sind jetzt getrennt. Generierte Fremdassets liegen unter `assets/vendor/cropper`, eigene Logik unter `assets/js`.\r\n\r\n### Hinzugefügt\r\n\r\n- pnpm-basierter Buildprozess für Browser-Assets. Cropper.js wird aus `node_modules` nach `assets/vendor/cropper` gebaut.\r\n- Addon-lokale PHPStan/Rexstan-Konfiguration für reproduzierbare Analyse des Addons.\r\n- Adapter für Zebra_Image, damit Vendor-Code sauber von Addon-Code getrennt bleibt.\r\n- Optionaler Kompaktmodus fuer die Werkzeugleiste als rechte Overlay-Sidebar in der Buehne (inkl. Toggle-Button und integriertem Close-Button).\r\n- Neue direkte `Fit`-Aktion in der Werkzeugleiste (`fitImage`), um das Bild wieder auf die Buehne einzupassen.\r\n- Neue Einstellung `compact_toolbar_in_stage` inkl. Install-/Update-Defaults.\r\n\r\n### Geändert\r\n\r\n- PR #57 von christophboecker: Namespace auf `FriendsOfRedaxo\\Cropper` umgestellt und deprecated-Kompatibilität für den alten Namespace ergänzt.\r\n- PR #58 von tyrant88: Beim Zuschneiden bleiben Titel und `med_*`-Metafelder erhalten; damit ist Issue #44 adressiert.\r\n- PR #55: Zebra_Image auf 3.0.0 aktualisiert.\r\n- PR #52: YForm-Value `media_crop` hinzugefügt, inklusive Cropper-UI, Upload-/Delete-Handling, Required-Regeln, Preview-Konfiguration und begleitender Sprach-/README-Anpassungen.\r\n- Medienpool- und YForm-JavaScript auf die aktuelle Cropper.js-API umgestellt.\r\n- Bootstrapping und Asset-Ladepfade bereinigt, sodass Vendor- und Addon-Dateien klar getrennt sind.\r\n- Cropper-Workspace visuell und funktional ueberarbeitet: kompaktere Werkzeugsteuerung, bessere Buehnennutzung und zusaetzliche Sidebar-Toggles.\r\n- Tooltip-/Label-Texte und i18n-Keys fuer neue Actions und Sidebar-Steuerung erweitert.\r\n\r\n### Behoben\r\n\r\n- Rexstan-Lauf für das Addon bereinigt; die aktuelle Version läuft ohne Analysefehler.\r\n- Typ- und Null-Sicherheitsprobleme in CropperExecutor, Medienpool-Seite und YForm-Value behoben.\r\n- Zuschneiden behält jetzt die normalen REDAXO-Metadaten im Speichervorgang konsistent bei.\r\n- Beim Speichern wird die UI jetzt mit Ladehinweis blockiert, um Mehrfachklicks und parallele Verarbeitungen zu verhindern (Issue #56).\r\n- Robuste Auswertung von REDAXO-Checkbox-Konfigurationswerten (u.a. `|1|`) fuer Einstellungen wie `hide_edit_in_list` und `compact_toolbar_in_stage`.\r\n- Fehler \"Value of type null is not callable\" im `MEDIA_LIST_FUNCTIONS`-Hook behoben.\r\n- Re-Layout nach Sidebar-/Toolbar-Toggle stabilisiert, damit sich Buehne und Auswahl korrekt neu ausrichten und nicht \"links haengen\" bleiben.\r\n- Overlay-Toolbar auf scrollbare, begrenzte Darstellung innerhalb der Buehne angepasst.\r\n\r\n### Zusammenfassung der gemergten PRs seit 2.0.3\r\n\r\n- #52 Yform Value hinzugefügt\r\n- #55 zebra update to 3.0.0 now with namespace\r\n- #57 Namespace geändert in FriendsOfRedaxo\\Cropper\r\n- #58 Keep title and meta info fields when cropping (#44)\r\n\r\n## What's Changed\r\n* Keep title and meta info fields when cropping (#44) by @tyrant88 in https://github.com/FriendsOfREDAXO/cropper/pull/58\r\n* Namespace geändert in FriendsOfRedaxo\\Cropper by @christophboecker in https://github.com/FriendsOfREDAXO/cropper/pull/57\r\n* Release 3.0.0: Cropper.js 2 Migration,und  verbessertes YForm media_crop by @skerbis in https://github.com/FriendsOfREDAXO/cropper/pull/59\r\n\r\n## New Contributors\r\n* @tyrant88 made their first contribution in https://github.com/FriendsOfREDAXO/cropper/pull/58\r\n* @christophboecker made their first contribution in https://github.com/FriendsOfREDAXO/cropper/pull/57\r\n\r\n**Full Changelog**: https://github.com/FriendsOfREDAXO/cropper/compare/2.2.0...3.0.0\r\n\r\n@ischfr danke für's melden\r\n3.0.7 Schluss mit dem Zappeln\r\n\r\nDiese Version behebt primär tiefgreifende Vendor-Bugs und Unzulänglichkeiten der zugrundeliegenden Cropper.js 2.x Bibliothek durch eigene, robustere Logik-Überschreibungen:\r\n\r\n"
+    },
+    {
+      "id": "multinewsletter@3.2.0",
+      "package": "multinewsletter",
+      "version": "3.2.0",
+      "expected": "none",
+      "borderline": false,
+      "reason": "'zur Sicherheit decodiert' = Redewendung",
+      "description": "- Modul 80-2 Abmeldung Parameter zur Abmeldung umbenannt, damit auf einer Seite das An- und Abmeldemodul verwendet werden kann\r\n- Newsletter kann über Backend per CronJob versendet werden.\r\n- Methode zum automatischen Versand per API steht zur Verfügung: MultinewsletterNewsletterManager::autosend()\r\n- Administrator E-Mailadresse in den Einstellungen hinzugefügt.\r\n- Ausstehende Empfänger werden nun in eigener Tabelle gespeichert.\r\n- Bugfix: Methode getName() in NewsletterGroup lieferte leeren Wert.\r\n- DSGVO Hinweis im Backend wenn MailChimp genutzt wird.\r\n- Activationkey von int auf varchar(45) geändert.\r\n- Bugfix: Backslashes im Templatecode wurden versehentlich entfernt.\r\n- Daten bezüglich 1&1 aktualisiert.\r\n- Fehlermeldungen beim Versand verbessert.\r\n- Bugfix: bei der Webansicht von manchen Providern wie GMX wurden Links nicht verlinkt wenn es sich nicht um Links mit der kompletten URL handelt. Ab sofort wird immer die komplette URL ergänzt, falls sie fehlt.\r\n- Bugfix: Image Manager URLS beinhalten ein \"&\". Dieses \"&\" wurde bisher kodiert und manche Mailprogramme konnten die Bilder dann nicht mehr laden. Jetzt werden alle \"&\" vor dem Versand zur Sicherheit decodiert."
+    },
+    {
+      "id": "multinewsletter@3.8.2",
+      "package": "multinewsletter",
+      "version": "3.8.2",
+      "expected": "none",
+      "borderline": false,
+      "reason": "Bugfix: 'CSRF-Token ungueltig' fälschlich angezeigt",
+      "description": "* Bugfix: Beim Aufruf des Reiters \"Import\" wurde faelschlicherweise die Meldung \"CSRF-Token ungueltig\" angezeigt, obwohl noch kein Formular abgesendet wurde. Die Pruefung greift jetzt nur noch bei einem tatsaechlichen Import.\r\n* Bugfix: Betreff und Absendername in der Archivliste wurden doppelt HTML-kodiert dargestellt (z. B. \"l&amp;#039;acier\"). Die Werte werden jetzt korrekt angezeigt."
+    },
+    {
+      "id": "d2u_linkbox@1.6.4",
+      "package": "d2u_linkbox",
+      "version": "1.6.4",
+      "expected": "none",
+      "borderline": false,
+      "reason": "Bugfix: Links führten zu einem CSRF-Fehler",
+      "description": "* Wartung: Interne CI-Dateien im Verzeichnis <code>.github</code> (GitHub Actions, Dependabot) werden nicht mehr mit dem Installer-Paket ausgeliefert.\r\nBugfix: Der Online/Offline-Umschalter sowie der Löschen-Link in der Linkbox-Liste führten zu einem CSRF-Fehler, weil die Links kein CSRF-Token enthielten. Beide Links hängen das Token jetzt an (analog zu den Prioritäts-Buttons).\r\n* Bugfix: Modul 24-2 (BS4) gab eine im Überschrift-Feld hinterlegte einfache Formatierung (z. B. <code>&lt;br&gt;</code>) im Frontend als sichtbaren HTML-Code statt gerendert aus. Die Überschrift wird jetzt wie der Teaser als vom Backend-Redakteur gepflegter HTML-Inhalt ausgegeben. Modul-Revision erhöht.</li>"
+    },
+    {
+      "id": "metainfo_lang_fields@1.0.9",
+      "package": "metainfo_lang_fields",
+      "version": "1.0.9",
+      "expected": "none",
+      "borderline": false,
+      "reason": "'XSS-Audit: alles bereits sauber escaped' = nichts gefunden",
+      "description": "Metainfo Lang Fields, jetzt mit ein paar Ecken und Kanten weniger 🧹\n\nFrisch durchgecheckt, ohne dass jemand ein Issue aufmachen musste:\n\n- 🐛 Übersetzungswert `\"0\"` wurde beim Anzeigen fälschlich als \"leer\" behandelt und durch den Fallback ersetzt — klassische PHP-`empty()`-Falle, jetzt weg\n- 🐛 Per Klick dynamisch hinzugefügte Sprachen im Repeater-Modus verloren die konfigurierten CSS-Klassen/Attribute (z.B. bei readonly/disabled-Feldern) — jetzt bleiben sie erhalten\n- 🐛 Deinstallation vergaß die \"Alle Sprachen\"-Feldtypen, verwaiste Einträge blieben zurück — behoben\n- 🌍 Komplett fehlendes i18n nachgerüstet: Buttons, Platzhalter und Meldungen sprechen jetzt die Backend-Sprache statt fest Deutsch zu sein\n- 🔧 Aufgeräumt: doppelte Handler zusammengeführt, Attribut-Parsing nutzt jetzt dieselbe Logik wie Metainfo selbst, wiederholte JSON-Normalisierung pro Request wird gecacht\n- 🔒 XSS-Audit durchgeführt: alles bereits sauber escaped, ohne CKE5/WYSIWYG-Inhalte zu zerstören\n\nVolle Details im [CHANGELOG](https://github.com/FriendsOfREDAXO/metainfo_lang_fields/blob/main/README.md#changelog)."
+    },
+    {
+      "id": "base_quality_check@2.0.0-beta1",
+      "package": "base_quality_check",
+      "version": "2.0.0-beta1",
+      "expected": "none",
+      "borderline": false,
+      "reason": "'Prüfungen für … Sicherheit' = Funktion",
+      "description": "Base Quality Check 2.0.0-beta1 bringt einen vollständig überarbeiteten Basiskatalog mit 30 praxisnahen Prüfungen aus sechs Qualitätsbereichen. Hinzu kommen ein übersichtlicher Prüfbericht, Kommentare und Änderungsprotokoll, eigene Prüfpunkte sowie aktualisierte Prüfungen für Barrierefreiheit, SEO, Favicons, JSON-LD, Sicherheit und Livegang. Die Checkliste ist bewusst kompakt gehalten und soll die abschließende Qualitätskontrolle einer normalen Website in höchstens etwa zwei Stunden ermöglichen."
+    },
+    {
+      "id": "core@5.21.3",
+      "package": "core",
+      "version": "5.21.3",
+      "expected": "declared",
+      "borderline": false,
+      "reason": "Core-Teil ohne Security, aber die mitgelieferten Systemaddon-Changelogs haben '### Security' (fehlende CSRF-Prüfungen)",
+      "description": "REDAXO-Core 5.21.3 – 31.07.2026\r\n---------------------------\r\n\r\n### Neu\r\n\r\n* `rex_file`: `mimeType` akzeptiert optional den Original-Dateinamen, sodass die Endungs-basierte Verfeinerung auch für Upload-Tempdateien greift (@gharlan)\r\n\r\n### Bugfixes\r\n\r\n* Backend: Bei einer abgelaufenen Session wurde der HTTP-Cache des Browsers geleert, wodurch der Aufbau der Login-Seite mehrere Sekunden dauern konnte (@gharlan)\r\n* `rex_list`:\r\n  - Sortierung über die Spaltenköpfe funktionierte nicht mehr, wenn die Spalten erst nach der Konstruktion als sortierbar markiert wurden (@gharlan)\r\n  - Deprecated-Meldung unter PHP 8.5, wenn der `list`-Parameter gesetzt war, aber kein `sort`-Parameter (@tbaddade)\r\n* `rex_escape`: Deprecated-Meldung unter PHP 8.4 bei Mehrbyte-Zeichen im Modus `html_attr` (@tbaddade)\r\n\r\n\r\nbe_style 3.8.2 – 31.07.2026\r\n--------------------------\r\n\r\n### Security\r\n\r\n* Customizer: Fehlende CSRF-Prüfung beim Speichern der Einstellungen ergänzt (@gharlan)\r\n\r\n\r\ncronjob 2.12.1 – 31.07.2026\r\n---------------------------\r\n\r\n### Security\r\n\r\n* Fehlende CSRF-Prüfung beim Löschen des Logs ergänzt (@gharlan)\r\n\r\n\r\ninstall 2.14.2 – 31.07.2026\r\n---------------------------\r\n\r\n### Security\r\n\r\n* Fehlende CSRF-Prüfung beim Speichern der Einstellungen ergänzt (@gharlan)\r\n\r\n\r\nmedia_manager 2.18.3 – 31.07.2026\r\n---------------------------\r\n\r\n### Security\r\n\r\n* Fehlende CSRF-Prüfungen beim Bearbeiten von Typen und Effekten, beim Leeren des Cache und beim Speichern der Einstellungen ergänzt (@gharlan)\r\n\r\n\r\nmediapool 2.18.3 – 31.07.2026\r\n---------------------------\r\n\r\n### Security\r\n\r\n* Reflected XSS über den Request-Parameter `opener_link` behoben; der Parameter wurde ersatzlos entfernt (gemeldet von @V-C-Williams) (@gharlan)\r\n\r\n### Bugfixes\r\n\r\n* Mime-Type-Erkennung beim Upload nutzt den Original-Dateinamen, wodurch z.B. `vtt`-Dateien nicht mehr fälschlich abgelehnt werden (@gharlan)\r\n\r\n\r\nmetainfo 2.12.3 – 31.07.2026\r\n---------------------------\r\n\r\n### Security\r\n\r\n* Fehlende CSRF-Prüfung beim Löschen von Feldern ergänzt (@gharlan)\r\n\r\n\r\nphpmailer 2.17.3 – 31.07.2026\r\n---------------------------\r\n\r\n### Security\r\n\r\n* Fehlende CSRF-Prüfungen beim Speichern der Konfiguration und beim Löschen des Logs ergänzt (@gharlan)\r\n\r\n### Bugfixes\r\n\r\n* MS-Graph-Transport: Custom-Header ohne `x`-Präfix ließen den kompletten Mail-Versand fehlschlagen; `List-Unsubscribe` wird jetzt als MAPI-Property übertragen, alle übrigen werden verworfen (@gharlan)\r\n\r\n\r\nstructure 2.20.3 – 31.07.2026\r\n---------------------------\r\n\r\n### Security\r\n\r\n* Fehlende CSRF-Prüfungen ergänzt:\r\n  - Content: Slices anlegen, bearbeiten und löschen (@gharlan)\r\n  - History: Version wiederherstellen und komplette Historie löschen (gemeldet von @VietTinNguyen) (@gharlan)\r\n  - Version: Arbeitsversion übernehmen, aus Live-Version erzeugen und leeren (@gharlan)\r\n\r\n\r\nusers 2.12.1 – 31.07.2026\r\n---------------------------\r\n\r\n### Security\r\n\r\n* Beim Aktualisieren eines Benutzers wurde die CSRF-Prüfung übersprungen, wenn der Parameter `save` fehlte (gemeldet von @V-C-Williams) (@gharlan)\r\n"
+    },
+    {
+      "id": "yform@5.0.1",
+      "package": "yform",
+      "version": "5.0.1",
+      "expected": "none",
+      "borderline": false,
+      "reason": "schlichter Fix ohne Bezug",
+      "description": "Version 5.0.1 – 15.07.2025\r\n--------------------------\r\n\r\n### Korrektur\r\n\r\n* PlugIn-Ordner wird nun komplett gelöscht."
+    },
+    {
+      "id": "rexstan@3.0.33",
+      "package": "rexstan",
+      "version": "3.0.33",
+      "expected": "none",
+      "borderline": false,
+      "reason": "ein einzelner Dependabot-Bump",
+      "description": "## What's Changed\r\n* Bump phpstan/phpstan from 2.2.14 to 2.2.15 by @dependabot[bot] in https://github.com/FriendsOfREDAXO/rexstan/pull/1074\r\n\r\n\r\n**Full Changelog**: https://github.com/FriendsOfREDAXO/rexstan/compare/3.0.32...3.0.33"
+    },
+    {
+      "id": "quick_navigation@9.2.2",
+      "package": "quick_navigation",
+      "version": "9.2.2",
+      "expected": "suspected",
+      "borderline": false,
+      "reason": "Rechteprüfung korrigiert/verschärft – Berechtigungsfix zählt als Befund",
+      "description": "### Fix: YForm-Tabellenrechte in Button und Live-Suche (#213)\n\n- Tabellen erscheinen nur noch mit explizitem Ansehen- (`yform_manager_table_view`) oder Bearbeiten-Recht (`yform_manager_table_edit`); bisher wurde nur das Bearbeiten-Recht ausgewertet, Nutzer mit reinem Leserecht sahen keine Tabellen\n- Der „+“-Link (Datensatz anlegen) wird nur noch bei Bearbeiten-Recht ausgegeben\n- Implizite Leserechte über Relationen (YForm `isGranted('VIEW')`) werden bewusst nicht übernommen"
+    },
+    {
+      "id": "block_peek@1.4.1",
+      "package": "block_peek",
+      "version": "1.4.1",
+      "expected": "suspected",
+      "borderline": false,
+      "reason": "'security patches' in Entwicklungs-Abhängigkeiten, Assets neu gebaut – zählt als Befund",
+      "description": "Thanks to @skerbis (#17) for the groundwork on these fixes.\r\n\r\n- **fix**: `force_fe` no longer leaks the frontend context — `rex::setProperty('redaxo', …)` is restored after each preview render, so subsequent backend code in the same request no longer runs as \"frontend\"\r\n- **fix**: no more fatal error when a slice can't be found in either revision (the default REDAXO preview is kept instead)\r\n- **fix**: slice `updatedate` is now converted to a real timestamp for the preview cache key (previously it degraded to just the year, so edits within the same year could serve stale cached previews)\r\n- **fix**: saving the BlockPeek template now rejects content without the required `BLOCK_PEEK_CONTENT` placeholder instead of silently breaking all previews\r\n- **ux**: backend assets (JS/CSS) are only loaded on `content/edit` instead of every backend page\r\n- **chore**: removed unused `moduleId`/`ctypeId` from the `Generator` constructor; typed constructor parameters\r\n- **chore**: bumped dev dependencies (fast-uri 3.1.5, js-yaml 4.3.1 — security patches)"
+    },
+    {
+      "id": "api@1.3",
+      "package": "api",
+      "version": "1.3",
+      "expected": "suspected",
+      "borderline": false,
+      "reason": "Überschrift '### Hardening': Unique-Index auf Token, Ablaufdaten",
+      "description": "## Version 1.3\n\n### Neue Endpoints\n- **Chunked Upload**: `media/upload` mit init, chunk, status, finalize und abort — große Dateien lassen sich über mehrere Requests übertragen, ohne an `post_max_size` zu scheitern. Die zusammengesetzte Datei geht an `rex_media_service::addMedia()`, damit Endungs-Blockliste, MIME-Allowlist und die Extension Points `MEDIA_ADD_FILE`/`MEDIA_ADDED` unverändert greifen. Alle fünf Routen teilen einen Scope — einzeln vergeben wären sie unbrauchbar (#39)\n- **Selbstauskunft `/api/me`**: listet die Endpunkte, die das aufrufende Token bzw. der Backend-User nutzen darf, auf Wunsch als gefilterte OpenAPI-Spec (`?format=openapi`). Ohne eigenen Scope, damit die Auskunft nicht genau bei den Tokens fehlt, bei denen ein Scope vergessen wurde\n\n### Token mit Ablaufdatum\n- Das Feld **Läuft ab** bietet Zeitspannen von 3 Stunden bis 1 Jahr an und nennt zu jeder den Zeitpunkt, auf den sie hinausläuft; **Benutzerdefiniert** schaltet ein Datumsfeld frei, **Nie** lässt das Token unbegrenzt gültig (#48)\n- Der Zeitpunkt wird aus der **Datenbankzeit** berechnet, weil der Ablauf gegen `now()` geprüft wird — sonst wäre jede Zeitspanne um die Differenz der Zeitzonen verschoben\n- Ein abgelaufenes Token wird wie ein unbekanntes behandelt: `401`. Tokens aus früheren Versionen bleiben unbegrenzt gültig\n- Die Token-Liste zeigt das Datum formatiert und kennzeichnet abgelaufene Tokens\n\n### Medien suchen und filtern\n- **Freitextsuche** über Dateiname und Titel (`filter[term]`), inklusive `type:jpg,png` im Suchbegriff und Gruppierung mit Anführungszeichen\n- **Dateiendungen** (`filter[types]`) und **rekursive Kategoriesuche** über den Kategoriepfad (`filter[category_id_path]`) — dieselbe Semantik wie `rex_media_service::getList()` (#64)\n\n### OpenAPI\n- Der geforderte Scope steht als `x-required-scope` und in der Beschreibung jeder Operation, ist damit in Swagger UI sichtbar\n- Die Endpunkte sind nach Ressource gruppiert und alphabetisch sortiert, statt der Registrierungsreihenfolge der RoutePackages zu folgen\n\n### Slice-Revisionen\n- Die Arbeitsversion des Plugins `structure/version` ist beim Anlegen über das Body-Feld `revision` erreichbar; Priorität und EP-Parameter zählen pro Revision (#42)\n- Im Backend-Scope wird `version[live_version]` geprüft, bevor in die Live-Version geschrieben wird; bei Bearer-Tokens ersetzen weiterhin die Scopes die User-Permissions\n- `filter[revision]` bei den Artikel-Endpunkten entfernt: `rex_article.revision` wird vom Core nie befüllt und nirgends ausgewertet, der Filter hat nichts bewirkt außer Erwartungen zu wecken\n\n### Fixes\n- Überschrittene PHP-Uploadgrenzen melden `413` mit den geltenden Limits statt eines generischen `400`\n- Metainfo-Werte: Arrays und Objekte auf einfachen Feldern werden mit `400` zurückgewiesen statt still verworfen (#66)\n- Metainfo-Felder: Schlägt das `ALTER TABLE` fehl, wird das gemeldet und die bereits geschriebene Feldzeile zurückgenommen; verwaiste Zeilen aus früheren Fehlschlägen lassen sich löschen statt dauerhaft `404` zu liefern (#67)\n- Slice-Endpunkte kennen `value20` (#52)\n- Sprachen: Der Versuch, die Startsprache zu löschen, antwortet mit `409` statt `500`\n- Status-Übersetzung in der Token-Liste korrigiert\n\n### Hardening / Aufräumen\n- **Unique-Index** auf `api_token.token`: Ein doppelter Wert hätte den zweiten Eintrag samt Scopes unwirksam gemacht. Bestehende Duplikate brechen das Update nicht ab — der Index bleibt aus und eine Warnung landet im System-Log (#26)\n- Toter Kategorie-Code aus dem Media-RoutePackage entfernt: der auskommentierte Entwurf hätte über `rex_category_service` Artikelkategorien statt Medienkategorien gelöscht\n- Update auf symfony/routing 7.4.17\n\n### Tests\n- Die Suite ist auf 215 Tests gewachsen, unter anderem mit Roundtrips für den Chunked Upload, die Medienfilter und die Metainfo-Fehlerpfade\n\n### Doku\n- README um Chunked Upload, Uploadgrenzen, Medienfilter und Ablaufdatum ergänzt\n- `CHANGELOG.md` neu angelegt\n\n---\n*Dieser Text wurde durch eine KI erstellt.*"
+    },
+    {
+      "id": "push_it@1.0.1",
+      "package": "push_it",
+      "version": "1.0.1",
+      "expected": "declared",
+      "borderline": false,
+      "reason": "Überschrift '### Security' – u. a. 'Subscribe API gehärtet'",
+      "description": "[1.0.1] – 2026-05-28\r\n\r\n### Security\r\n- Backend-Seiten für mutierende Aktionen auf POST + CSRF umgestellt (Einstellungen, Versand, Subscriptions-Delete/Reparatur).\r\n- Subscriptions-Aktionen im Backend von GET-Links auf sichere POST-Formulare mit CSRF-Token umgestellt.\r\n\r\n### Changed\r\n- `Subscribe` API gehärtet:\r\n\t- nur noch POST erlaubt\r\n\t- Request- und Payload-Limits ergänzt\r\n\t- strengere Validierung für Endpoint, Keys und Topics\r\n\t- Topics werden normalisiert und auf erlaubte Zeichen/Länge begrenzt\r\n- `Unsubscribe` API gehärtet:\r\n\t- nur noch POST erlaubt\r\n\t- Input-Limit und Endpoint-Längenprüfung ergänzt\r\n\t- Response-Ausgabe auf konsistentes REDAXO-JSON-Handling umgestellt\r\n- Redirects in der Subscriptions-Verwaltung auf serverseitige Redirects umgestellt (kein Inline-JS-Redirect mehr).\r\n- Einbindung von `assets/admin-backend-notify.js` zentral in `boot.php` für `push_it/backend_notify` verlagert.\r\n- Doppelte Script-Einbindung aus `pages/backend_notify.php` entfernt, um Race-Conditions zu vermeiden.\r\n- `backend_notify` Panel-Buttons (`Aktivieren`, `Status prüfen`, `Deaktivieren`, `Abfrage zurücksetzen`) auf stabiles Event-Handling mit `rex:ready` + idempotenter Listener-Bindung umgestellt.\r\n- Panel-Buttons explizit auf `type=\"button\"` gesetzt, damit kein unbeabsichtigtes Submit-Verhalten auftritt."
+    },
+    {
+      "id": "uppy@2.5.1",
+      "package": "uppy",
+      "version": "2.5.1",
+      "expected": "declared",
+      "borderline": false,
+      "reason": "Überschrift '### 🔒 Security' – Token nicht mehr im Markup",
+      "description": "## Version 2.5.1 (2026-02-10)\r\n\r\n\r\n### Fixed: AUTH-CHECKS in Frontend \r\nDie AUTH-Kette war nicht durchgehend wodurch 404 Rückmeldungen entstanden. \r\n \r\n### 🎉 Neue Features\r\n- **Helper Klasse**: `FriendsOfRedaxo\\Uppy\\Utils::ensureApiSession()` zum einfachen Setzen des API-Tokens im Frontend.\r\n- **Not-Aus**: Option \"Auth Checks deaktivieren\" für Notfälle oder internes Testen hinzugefügt (mit visueller Warnung).\r\n- **YForm Action**: `uppy2email` berücksichtigt nun explizit den konfigurierten `upload_folder` (Custom Folder), falls gesetzt.\r\n- **Extension Points**: Neue Hooks `UPPY_AUTH_CHECK` (Custom Auth Provider) und `UPPY_UPLOAD_COMPLETE` (Post-Processing).\r\n\r\n### 🔒 Security\r\n- **Auth-Hierarchie**: Strikte Priorisierung implementiert: Backend User > Custom Auth (EP) > Not-Aus > YCom User > API Token.\r\n- **Settings UI**: Verbesserte Darstellung der Sicherheitseinstellungen (API Token Warnung, Farbkodierung für Auth-Status).\r\n- **API Token**: Fallback-Mechanismus gehärtet, Token wird nicht mehr im HTML-Markup exposed.\r\n\r\n### 📖 Dokumentation\r\n- **Struktur**: Aufteilung der Dokumentation in Übersicht (README) und Integration (`frontend_usage.md`).\r\n- **Frontend-Guide**: Neue, ausführliche Anleitung für YForm-Integration, Nutzung in eigenen Formularen und API-Features.\r\n- **Troubleshooting**: Tipps zu Caching, Reverse Proxies (Nginx, Cloudflare), CSP-Headern und Server-Limits ergänzt."
+    },
+    {
+      "id": "mblock@4.6.2",
+      "package": "mblock",
+      "version": "4.6.2",
+      "expected": "none",
+      "borderline": false,
+      "reason": "'Settings-Serialisierung gehärtet' = vermeidet eine PHP-Warnung (Robustheit)",
+      "description": "## Version 4.6.2 - 2026-05-30\r\n\r\n### Bug Fixes\r\n* **Warnings bei MForm custom/core Toggle behoben**: Die Replacer-Logik für `REX_MEDIALIST_SELECT_*` und `REX_LINKLIST_SELECT_*` ersetzt den Name-Identifier jetzt null-sicher. Dadurch treten keine PHP-Deprecations mehr auf (`str_replace(): Passing null to parameter #1`) wenn `systemId` in einzelnen Widget-HTML-Varianten noch nicht gesetzt ist.\r\n* **Settings-Serialisierung gehärtet**: `MBlockSettingsHelper` normalisiert Array-Werte vor dem Rendern der `data-*`-Attribute. Dadurch wird die Warnung `Array to string conversion` vermieden."
+    },
+    {
+      "id": "push_it@1.1.1",
+      "package": "push_it",
+      "version": "1.1.1",
+      "expected": "none",
+      "borderline": false,
+      "reason": "'gehärtete Initialisierung' = JavaScript startet zuverlässiger (Robustheit)",
+      "description": "## [1.1.1] – 2026-07-21\r\n\r\n### Added\r\n- Neue Pivot-Tabelle `rex_push_it_subscription_topics` für performante Topic-Zuordnungen (Subscription ↔ Topic).\r\n- Idempotente Migration vorhandener CSV-Topics in die neue Topic-Tabelle beim Install/Update.\r\n\r\n### Changed\r\n- Service-Worker-Handling im Frontend vereinheitlicht: Registrierung und Lookup verwenden jetzt konsistent denselben Scope.\r\n- Topic-Filter beim Versand auf JOIN-basierte Abfragen gegen die neue Topic-Tabelle umgestellt (mit Fallback auf Legacy-CSV, falls die Tabelle noch nicht existiert).\r\n- Topic-Statistiken in Backend- und Monitoring-Bereichen auf die neue Topic-Tabelle umgestellt (mit Legacy-Fallback).\r\n- Send-Seite für Redakteure verbessert: klarer Schnellstart-Hinweis, Schnellvorlagen, Zeichenzähler und verständlichere Formularführung.\r\n- Panel-spezifische Assets für `push_it/send` werden zentral über `boot.php` geladen (inkl. robustem Seiten-Fallback über Request-Parameter).\r\n- Backend-Opt-in-Hinweis platzsparend überarbeitet: kompakter Einzeiler statt großem Block.\r\n\r\n### Fixed\r\n- Zustellhygiene verbessert: abgelaufene/ungültige Endpoints werden bei Delivery-Fehlern automatisch deaktiviert.\r\n- Monitoring-Dateizugriffe (Log-Lesen) robuster gemacht: sichere Stream-Guards für `fopen`/`fseek`/`fread` und Schutz bei leerem Inhalt.\r\n- RexStan-Fehler vollständig bereinigt: nullable User-Zugriffe in Backend-Seiten abgesichert, API-Execute-Signaturen auf `rex_api_result` ausgerichtet, Array-Typen in Service-Klassen präzisiert und SQL-/Payload-Werte konsequent typisiert.\r\n- History-Workflow stabilisiert: Wiederholversand nutzt korrekt typisierte Felder und konsistente Ergebnis-Keys (`failed` statt `errors`).\r\n- Backend-Statistik und Monitoring-Services mit präziseren Property-/Return-Typen versehen, inklusive PSR-3-konformer Logger-Placeholders.\r\n- Defekte Schaltflächen-Ziele im Backend korrigiert: „Einstellungen ändern“ verweist wieder auf `push_it/settings`.\r\n- Schnellvorlagen auf der Send-Seite funktionieren jetzt zuverlässig durch gehärtete Initialisierung (`DOMContentLoaded`, natives `rex:ready`, jQuery `rex:ready`) und idempotente Bindung.\r\n- Backend-Opt-in-Hinweis blockiert keine arbeitsintensiven Seiten mehr (`push_it/send`, `push_it/history`, `push_it/subscriptions`) und überschreibt nicht länger den gesamten Message-Container."
+    }
+  ],
+  "notes": [
+    "'Hardening'/'Härtung' als Überschrift oder zusammen mit einem Sicherheitsobjekt (Escaping, SQL, Token, API, Validierung, CSRF) => suspected.",
+    "'gehärtet' allein bei Robustheit (Warnungen, Initialisierung, Eingabefehler) => none.",
+    "Fehler in einem Schutzmechanismus (CSRF-, Spamschutz) behoben => suspected.",
+    "Rechte-/Berechtigungsprüfung korrigiert oder verschärft => suspected.",
+    "'security'-Updates von Abhängigkeiten, auch Entwicklungs-Abhängigkeiten => suspected (nicht declared, weil nicht der eigene Code betroffen ist)."
+  ]
+}

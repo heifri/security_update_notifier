@@ -1,0 +1,12 @@
+# Nur für dev/compat-check.sh: prüft das AddOn gegen den Quellcode einer bestimmten REDAXO-Version.
+# Stufe 2 genügt: unbekannte Klassen, Methoden und falsche Argumentzahl – ohne Typ-Rauschen,
+# das sich nur aus geänderten PHPDoc-Angaben älterer Versionen ergäbe.
+parameters:
+    level: 2
+    phpVersion: 80300
+    paths:
+        - ../lib
+        - ../pages
+        - ../boot.php
+    scanDirectories:
+        - %env.REX_SRC%

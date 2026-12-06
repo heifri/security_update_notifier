@@ -1,0 +1,23 @@
+{
+    "description": "Nur Entwicklungswerkzeuge – das AddOn selbst hat keine Composer-Abhängigkeiten.",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.3"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^2.1",
+        "phpstan/phpstan-deprecation-rules": "^2.0",
+        "phpunit/phpunit": "^12.0",
+        "redaxo/source": "^5.21"
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "SecurityUpdateNotifier\\": "lib/",
+            "SecurityUpdateNotifier\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "vendor-dir": "tools/vendor"
+    }
+}

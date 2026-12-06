@@ -1,0 +1,51 @@
+package: security_update_notifier
+version: '1.0.0-beta1'
+author: 'Heiko Fritsch'
+supportpage: 'https://github.com/heifri/security_update_notifier'
+
+page:
+    title: 'translate:security_update_notifier_nav'
+    perm: admin
+    icon: rex-icon fa-shield
+    block: system
+    subpages:
+        overview:   { title: 'translate:security_update_notifier_overview' }
+        exclusions: { title: 'translate:security_update_notifier_exclusions' }
+        settings:   { title: 'translate:security_update_notifier_settings' }
+
+# Untergrenzen geprüft mit dev/compat-check.sh (API gegen den REDAXO-Quellcode) und dem
+# Testcontainer PHP 8.3 + REDAXO 5.18.0. Das Cronjob-AddOn ist optional (getestet ab 2.11.0).
+requires:
+    redaxo: '^5.18'      # ^ schließt REDAXO 6 aus; 5.18 = erste Version mit allen PHP-8.3-Korrekturen
+    php: '>=8.3'
+    packages:
+        install: '^2.12.1'
+        phpmailer: '^2.14'
+
+# Wird beim Hochladen in den Installer nicht mitverpackt
+installer_ignore:
+    - .github
+    - .gitattributes
+    - .gitignore
+    - composer.json
+    - composer.lock
+    - phpstan.neon.dist
+    - phpunit.xml.dist
+    - tests
+    - docs
+    - dev
+    - vendor
+    - tools
+    - .phpunit.result.cache
+
+# Standardwerte: setzt REDAXO bei Installation UND Update für fehlende Schlüssel.
+default_config:
+    interval: weekly          # once | daily | weekly
+    recipients: error_email   # error_email | admins | both
+    min_level: suspected      # suspected | declared
+    exclusions: []
+    state: []
+    last_findings: []
+
+console_commands:
+    security_update_notifier:check: SecurityUpdateNotifier\Command\CheckCommand

@@ -1,0 +1,6 @@
+/vendor/
+/tools/
+/composer.lock
+/.phpunit.cache/
+.DS_Store
+/.phpunit.result.cache
