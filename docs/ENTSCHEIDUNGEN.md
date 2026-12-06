@@ -3,7 +3,7 @@
 Stand: Ende Etappe 0 (05.12.2026). Grundlage: Dump `dump-20261205-051031.json` aus der Testumgebung.
 
 ## Name und Rahmen
-- AddOn-Schlüssel: `security_update_notifier`; Backend-Titel „Anstehende Sicherheits-Updates“.
+- AddOn-Schlüssel: `security_update_notifier`; Name und Backend-Titel „Sicherheitsupdate-Benachrichtigung“ (wie auf redaxo.org), Menüeintrag „Sicherheitsupdates?“; durchgehend „Sicherheitsupdate(s)“ ohne Bindestrich (seit 1.0.0-beta2).
 - Zielplattform: REDAXO `^5.18` (schließt REDAXO 6 aus), PHP `>=8.3`, install `^2.12.1`, phpmailer `^2.14`, cronjob optional; keine Composer-Abhängigkeiten.
 - Herleitung der Untergrenzen (dev/compat-check.sh, Core-Changelog): Die REDAXO-API wäre ab 5.13 ausreichend (`rex_formatter::intlDateTime`), alles andere ab 5.10. Die Grenze setzt PHP: Das AddOn braucht 8.3 (typisierte Klassenkonstanten), REDAXO hat PHP-8.3-Korrekturen in 5.16 und 5.18. Ein Absenken auf PHP 8.1/8.2 wäre technisch harmlos, hieße aber, veraltetes PHP dauerhaft mitzutesten – bewusst nicht gemacht.
 - REDAXO 6 später als eigener Branch; Fachlogik ohne `rex_`-Klassen, damit nur die Anbindung neu geschrieben werden muss.

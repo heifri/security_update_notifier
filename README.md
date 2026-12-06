@@ -1,4 +1,4 @@
-# Anstehende Sicherheits-Updates
+# Sicherheitsupdate-Benachrichtigung
 
 REDAXO-AddOn, das die installierten AddOns und den Core auf verfügbare Updates mit
 Sicherheitsfixes prüft und per E-Mail darüber informiert.
@@ -25,12 +25,12 @@ Sicherheitsfixes prüft und per E-Mail darüber informiert.
    AddOns `install` (ab 2.12.1) und `phpmailer` (ab 2.14). Optional: `cronjob` (getestet ab 2.11.0).
 2. **PHPMailer einrichten**, falls noch nicht geschehen – ohne funktionierenden Mailversand keine Meldungen.
 3. **Regelmäßige Prüfung einrichten** – ohne das prüft das AddOn nie von selbst:
-   - **mit dem Cronjob-AddOn:** neuen Cronjob vom Typ „Sicherheits-Updates prüfen“ anlegen,
+   - **mit dem Cronjob-AddOn:** neuen Cronjob vom Typ „Sicherheitsupdates prüfen“ anlegen,
      Intervall **täglich**, Umgebung **Backend** oder **Script** (bei „Frontend“ wartet unter
      Umständen ein Besucher, bis die Abfrage durch ist). Die Übersichtsseite zeigt, ob ein Cronjob
      eingerichtet ist, und verlinkt das Anlegen.
    - **oder per System-Cron:** `php redaxo/bin/console security_update_notifier:check`
-4. Unter **Security-Updates? → Einstellungen** prüfen, wer benachrichtigt wird.
+4. Unter **Sicherheitsupdates? → Einstellungen** prüfen, wer benachrichtigt wird.
 
 ## Einstellungen
 

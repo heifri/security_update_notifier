@@ -1,6 +1,12 @@
 # Changelog
 
-## 1.0.0-beta1 – unveröffentlicht
+## 1.0.0-beta2 – 2026-12-06
+
+- Benennung vereinheitlicht: Backend-Titel „Sicherheitsupdate-Benachrichtigung“ (wie auf redaxo.org), Menüeintrag „Sicherheitsupdates?“, durchgehend „Sicherheitsupdates“ ohne Bindestrich – auch im Mail-Betreff und beim Cronjob-Typ. Bereits angelegte Cronjobs laufen unverändert weiter.
+- Hinweis in der E-Mail gekürzt, damit die Zeile nicht umbricht.
+- CI: actions/checkout auf v7 (Node.js 24).
+
+## 1.0.0-beta1 – 2026-12-06
 
 - Gerüst des AddOns angelegt (Etappe 1).
 - Detector: stuft Versionsbeschreibungen als declared, suspected oder none ein; geprüft gegen 52 echte Fälle (Etappe 2).

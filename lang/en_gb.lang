@@ -1,4 +1,4 @@
-security_update_notifier_title = Pending security updates
+security_update_notifier_title = Security update notifications
 security_update_notifier_nav = Security updates?
 security_update_notifier_overview = Overview
 security_update_notifier_exclusions = Exclusions
@@ -8,7 +8,7 @@ security_update_notifier_level_suspected = possibly security-related
 security_update_notifier_level_none = no finding
 security_update_notifier_mail_subject = [{0}] Pending security updates: {1}
 security_update_notifier_mail_intro = Updates with security relevance are available for the REDAXO installation "{0}" ({1}):
-security_update_notifier_mail_hint_compat = Note: some updates require a newer REDAXO or PHP version. Please check in the installer before updating.
+security_update_notifier_mail_hint_compat = Note: some updates require a newer REDAXO or PHP version.
 security_update_notifier_mail_footer = Overview and exclusions: {0}
 security_update_notifier_mail_failure_subject = [{0}] Check for security updates not possible
 security_update_notifier_mail_failure_body = The check for security updates on "{0}" is failing. Last successful check: {1}
