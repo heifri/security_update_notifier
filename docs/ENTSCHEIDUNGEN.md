@@ -53,6 +53,7 @@ Stand: Ende Etappe 0 (05.12.2026). Grundlage: Dump `dump-20261205-051031.json` a
 
 ## Später (eigene Ausbaustufe)
 - Prüfung des Unterbaus (PHP, Datenbank, ggf. Betriebssystem). Achtung: Backports der Distributionen; Abgrenzung zu upkeep (Extension Point `UPKEEP_PHP_ADVISORIES`).
+- osv.dev als Rückfall-Quelle für Core-Advisories, wenn Packagist nicht erreichbar ist (vor dem gespeicherten Stand `advisories_cache`). Abfrage über Paket und Version (`pkg:composer/redaxo/source`), nicht über Versionsbereiche: liefert dann nur die GHSA-Einträge (Ökosystem Packagist), nicht die aus CVE-Einträgen umgewandelten Git-Datensätze – die sind für REDAXO unzuverlässig (alle Versionen betroffen, keine behobene Version, Einzelversionen). Inhaltlich derselbe Bestand wie bei Packagist, zusätzlich CVSS-Werte. Für AddOns ohne Nutzen (nicht auf Packagist, keine Zuordnung). Nicht vor 1.0.0 (Stand 06.12.2026).
 
 ## Veröffentlichung
 - Autor: Heiko Fritsch; Lizenz MIT (wie REDAXO selbst und im FOR-Umfeld üblich).
