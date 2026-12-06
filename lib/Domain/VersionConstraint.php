@@ -57,7 +57,8 @@ final class VersionConstraint
                 return false;
             }
             foreach ($parts as $part) {
-                if (1 !== preg_match('/^(>=|<=|!=|==|=|>|<)?v?\d[A-Za-z0-9._+-]*$/', $part)) {
+                // Ziffernfolge mit Punkten, optional -Zusatz (beta1, RC2) – keine Platzhalter wie 5.18.x oder 5.*
+                if (1 !== preg_match('/^(>=|<=|!=|==|=|>|<)?v?\d+(\.\d+)*([-+][A-Za-z0-9.]+)?$/', $part)) {
                     return false;
                 }
             }

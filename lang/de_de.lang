@@ -78,3 +78,4 @@ security_update_notifier_mail_more_advisories = … und {0} weitere Advisories, 
 security_update_notifier_latest = neueste: {0}
 security_update_notifier_latest_affected = Auch die neueste Version {0} ist laut Advisory betroffen – eine Korrektur steht noch aus.
 security_update_notifier_check_running = Eine Prüfung läuft bereits. Bitte in einigen Minuten erneut versuchen.
+security_update_notifier_status_last_warnings = Hinweise der letzten Prüfung

@@ -72,7 +72,7 @@ final class Checker
             return new CheckResult(warnings: ['Eine Prüfung läuft bereits – dieser Lauf wurde übersprungen.'], skipped: true);
         }
         try {
-            return $this->check($dryRun, $force);
+            return $this->check($dryRun, $force, null === $lock ? ['Sperrdatei nicht nutzbar – ohne Schutz gegen parallele Läufe geprüft.'] : []);
         } finally {
             if (is_resource($lock)) {
                 flock($lock, LOCK_UN);
@@ -81,10 +81,12 @@ final class Checker
         }
     }
 
-    private function check(bool $dryRun, bool $force): CheckResult
+    /**
+     * @param list<string> $warnings Hinweise, die schon vor dem Lauf feststehen
+     */
+    private function check(bool $dryRun, bool $force, array $warnings): CheckResult
     {
         $now = new DateTimeImmutable();
-        $warnings = [];
         $errors = [];
         if (!$dryRun) {
             $this->settings->setValue('last_check', $now->getTimestamp());
@@ -114,7 +116,11 @@ final class Checker
         }
 
         if (2 === count($errors)) {
-            return $this->failed(implode(' | ', $errors), $now, $dryRun);
+            if (!$dryRun) {
+                $this->settings->setLastWarnings($warnings);
+            }
+
+            return $this->failed(implode(' | ', $errors), $now, $dryRun, $warnings);
         }
 
         $advisories = [];
@@ -122,6 +128,9 @@ final class Checker
         if (null !== $core) {
             try {
                 $advisories = $this->advisorySource->coreAdvisories();
+                if ($this->advisorySource->skipped > 0) {
+                    $warnings[] = sprintf('Packagist: %d Advisory-Einträge ohne erkennbaren Versionsbereich übersprungen.', $this->advisorySource->skipped);
+                }
                 if (!$dryRun) {
                     $this->settings->setCachedAdvisories($advisories, $now->getTimestamp());
                 }
@@ -162,12 +171,14 @@ final class Checker
 
         // --- Senden -------------------------------------------------------------
         $recipients = $this->recipientResolver->resolve($this->settings->recipientsMode());
-        if ([] === $recipients) {
-            $warnings[] = 'Keine Empfänger: weder Fehler-Adresse noch Admins mit E-Mail-Adresse.';
-        }
-
         $sent = false;
         $mailFailed = false;
+        if ([] === $recipients) {
+            $warnings[] = 'Keine Empfänger: weder Fehler-Adresse noch Admins mit E-Mail-Adresse.';
+            // Nur ein Fehlschlag, wenn wirklich eine Meldung anstand, die niemanden erreicht.
+            $mailFailed = !$dryRun && ($plan->due || $force) && [] !== $plan->open;
+        }
+
         if (!$dryRun && ($plan->due || $force) && [] !== $plan->open && [] !== $recipients) {
             try {
                 $this->mailer->sendFindings($plan->open, $recipients);
@@ -189,6 +200,9 @@ final class Checker
             }
             $this->settings->setLastFindings([...$findings, ...$previous]);
             $this->settings->setValue('advisory_error', $advisoryError);
+            // Hinweise dauerhaft für die Übersicht – sonst sähe man sie bei Hintergrundläufen nie.
+            // (Fehler stehen getrennt in last_error.)
+            $this->settings->setLastWarnings($warnings);
             if ([] === $errors) {
                 $this->settings->setValue('last_success', $now->getTimestamp());
                 $this->settings->setValue('last_error', null);
@@ -230,9 +244,12 @@ final class Checker
         return $handle;
     }
 
-    private function failed(string $error, DateTimeImmutable $now, bool $dryRun): CheckResult
+    /**
+     * @param list<string> $warnings
+     */
+    private function failed(string $error, DateTimeImmutable $now, bool $dryRun, array $warnings = []): CheckResult
     {
-        $warnings = $dryRun ? [] : $this->recordFailure($error, $now);
+        $warnings = [...$warnings, ...($dryRun ? [] : $this->recordFailure($error, $now))];
         if (!$dryRun) {
             $this->settings->setValue('run_started', null);
         }

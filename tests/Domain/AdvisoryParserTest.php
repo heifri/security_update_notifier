@@ -48,4 +48,36 @@ final class AdvisoryParserTest extends TestCase
         $this->expectException(RuntimeException::class);
         AdvisoryParser::parse($data, 'redaxo/source');
     }
+
+    public function testPresentPackageKeyWithNullIsAnError(): void
+    {
+        $this->expectException(RuntimeException::class);
+        AdvisoryParser::parse(['advisories' => ['redaxo/source' => null]], 'redaxo/source');
+    }
+
+    public function testOtherPackagesOnlyMeansNoAdvisories(): void
+    {
+        self::assertSame([], AdvisoryParser::parse(['advisories' => ['anderes/paket' => 123]], 'redaxo/source'));
+    }
+
+    public function testSkippedEntriesAreCounted(): void
+    {
+        $list = AdvisoryParser::parse(['advisories' => ['redaxo/source' => [
+            ['remoteId' => 'GHSA-a', 'affectedVersions' => '<5.21.6'],
+            ['remoteId' => 'GHSA-b'],
+            'Müll',
+        ]]], 'redaxo/source', $skipped);
+
+        self::assertCount(1, $list);
+        self::assertSame(2, $skipped);
+    }
+
+    public function testOverlongConstraintIsNotTruncatedButMarked(): void
+    {
+        $list = AdvisoryParser::parse(['advisories' => ['redaxo/source' => [
+            ['remoteId' => 'GHSA-a', 'affectedVersions' => str_repeat('<5.21.6,', 100)],
+        ]]], 'redaxo/source');
+
+        self::assertSame(AdvisoryParser::TOO_LONG, $list[0]->affectedVersions);
+    }
 }

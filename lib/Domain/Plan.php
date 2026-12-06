@@ -12,7 +12,7 @@ final readonly class Plan
 {
     /**
      * @param list<Finding>                                    $open  offene, nicht ausgeschlossene Befunde ab Mindeststufe
-     * @param array<string, array{first: int, last: int|null, level?: string, advisories?: list<string>}> $state Zustand vor dem Versand
+     * @param array<string, array{first: int, last: int|null, level?: string, advisories?: list<string>, severities?: array<string, int>, latest_affected?: bool}> $state Zustand vor dem Versand
      */
     public function __construct(
         public array $open,
@@ -24,7 +24,7 @@ final readonly class Plan
     /**
      * Zustand zum Speichern nach dem Lauf.
      *
-     * @return array<string, array{first: int, last: int|null, level?: string, advisories?: list<string>}>
+     * @return array<string, array{first: int, last: int|null, level?: string, advisories?: list<string>, severities?: array<string, int>, latest_affected?: bool}>
      */
     public function stateAfter(bool $sent): array
     {

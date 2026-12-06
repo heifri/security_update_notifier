@@ -28,7 +28,7 @@ Stand: Ende Etappe 0 (05.12.2026). Grundlage: Dump `dump-20261205-051031.json` a
 - Ein Befund je Paket: Zielversion ist die neueste Version mit Sicherheitsbezug, Stufe die höchste aller Zwischenversionen. Schlüssel `addon:yform@5.0.2`.
 - Zusätzlich wird die neueste verfügbare Version mitgemeldet („neueste: 9.4.0“), wenn sie neuer ist als die Zielversion. Empfohlen wird nie eine ältere Version, nur weil sie eine bestimmte Lücke nicht mehr hat: Einzelentwickler pflegen ältere Stände meist nicht weiter, später behobene Fehler können dort fortbestehen (beta3, Anlass: externe Prüfung SUN-10).
 - Advisories ohne Changelog-Treffer: Ziel ist die neueste Version. Trifft ein Advisory auch auf sie noch zu, steht das ausdrücklich im Befund („Korrektur steht noch aus“).
-- Verschärft sich ein bekannter Befund (höhere Stufe, neues Advisory zur selben Zielversion), gilt er als neu und wird – auch bei „einmalig“ – erneut gemeldet. Abschwächungen lösen nichts aus. Zustände aus älteren Versionen ohne diese Angaben gelten als unverändert (keine Meldewelle nach dem Update).
+- Verschärft sich ein bekannter Befund (höhere Stufe, neues Advisory zur selben Zielversion, höhere Schwere eines bekannten Advisories, neueste Version jetzt auch betroffen – seit beta4), gilt er als neu und wird – auch bei „einmalig“ – erneut gemeldet. Abschwächungen lösen nichts aus. Zustände aus älteren Versionen ohne diese Angaben gelten als unverändert (keine Meldewelle nach dem Update).
 - Pro Lauf höchstens eine Sammel-E-Mail mit allen offenen Befunden; fällig, sobald ein Befund fällig ist (neue sofort).
 - Ausschluss je Version (Standard) oder fürs ganze Paket (`addon:yform@*`).
 - Vorläufige Standardwerte: Erinnerung wöchentlich, Empfänger Fehler-Adresse, Mindeststufe „Verdacht“.
@@ -39,7 +39,7 @@ Stand: Ende Etappe 0 (05.12.2026). Grundlage: Dump `dump-20261205-051031.json` a
 - Plausibilitätsprüfung bewusst nachsichtig (`Domain/InstallerData`): verlangt nur Pakete mit Versionen mit Versionsnummer. Zusätzliche, fehlende oder anders typisierte Nebenfelder sind kein Fehler. Fehler nur, wenn die Daten offensichtlich unbrauchbar sind – sonst sähe ein Formatwechsel aus wie „alles aktuell“.
 - Packagist-Ausfall ist eine gespeicherte Warnung (`advisory_error`), kein Fehler. Dann gelten die zuletzt erfolgreich geholten Advisories weiter (`advisories_cache`), sonst verschwänden Befunde, die nur auf einem Advisory beruhen.
 - Packagist-Antwort: Fehlt der Schlüssel `advisories`, stimmen die Typen nicht oder hat kein einziger Eintrag einen Versionsbereich, ist das ein Formatfehler (Warnung) – nicht „keine Advisories“.
-- Versionsbereiche, die der eigene Parser nicht versteht (`^`, `~`, `*`, Bereiche mit „-“), gelten vorsichtshalber als zutreffend, mit Hinweis. Packagist liefert sie heute nicht; `composer/semver` bewusst nicht eingebunden (keine Laufzeitabhängigkeiten).
+- Versionsbereiche, die der eigene Parser nicht versteht (`^`, `~`, `*`, `x`-Platzhalter, Bereiche mit „-“, über 500 Zeichen), gelten vorsichtshalber als zutreffend, mit Hinweis. Packagist liefert sie heute nicht; `composer/semver` bewusst nicht eingebunden (keine Laufzeitabhängigkeiten).
 - Nur ein Prüflauf gleichzeitig: Dateisperre `data/addons/security_update_notifier/run.lock` (`flock`, nicht blockierend). Kann das Dateisystem nicht sperren, wird ohne Sperre geprüft.
 - Cronjob und Konsole melden Teilausfall und gescheiterten Mailversand als Fehlschlag (Exit-Code 1), reine Warnungen nicht.
 - Der Installer-Cache wird erst beim ersten Abruf geleert, nicht schon beim Erzeugen der Klasse.

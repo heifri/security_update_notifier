@@ -13,11 +13,12 @@ use DateTimeImmutable;
  * - Fällig ist die Mail, sobald mindestens ein Befund laut NotificationPolicy fällig ist
  *   (neue Befunde immer sofort).
  * - Erledigte oder ausgeschlossene Befunde verschwinden aus dem Zustand.
- * - Verschärft sich ein bekannter Befund (höhere Stufe oder ein neues Advisory zur selben
- *   Zielversion), gilt er wieder als neu – sonst bliebe das bei „einmalig“ ungemeldet.
- *   Eine Abschwächung löst nichts aus.
+ * - Verschärft sich ein bekannter Befund, gilt er wieder als neu – sonst bliebe das bei
+ *   „einmalig“ ungemeldet. Verschärfung: höhere Stufe, neues Advisory zur selben Zielversion,
+ *   höhere Schwere eines bekannten Advisories, oder die neueste Version ist jetzt auch betroffen.
+ *   Eine Abschwächung oder eine bloß redaktionelle Änderung löst nichts aus.
  *
- * @phpstan-type StateEntry array{first: int, last: int|null, level?: string, advisories?: list<string>}
+ * @phpstan-type StateEntry array{first: int, last: int|null, level?: string, advisories?: list<string>, severities?: array<string, int>, latest_affected?: bool}
  */
 final class NotificationPlanner
 {
@@ -50,6 +51,8 @@ final class NotificationPlanner
             $entry ??= ['first' => $now->getTimestamp(), 'last' => null];
             $entry['level'] = $finding->level->value;
             $entry['advisories'] = self::advisoryIds($finding);
+            $entry['severities'] = self::severities($finding);
+            $entry['latest_affected'] = $finding->latestAffected;
             $newState[$key] = $entry;
 
             $lastSent = null === $entry['last'] ? null : (new DateTimeImmutable())->setTimestamp($entry['last']);
@@ -73,11 +76,28 @@ final class NotificationPlanner
         if (null !== $stored && $finding->level->rank() > $stored->rank()) {
             return true;
         }
-        if (isset($entry['advisories'])) {
-            return [] !== array_diff(self::advisoryIds($finding), $entry['advisories']);
+        if (isset($entry['advisories']) && [] !== array_diff(self::advisoryIds($finding), $entry['advisories'])) {
+            return true;
+        }
+        foreach (self::severities($finding) as $id => $rank) {
+            if (isset($entry['severities'][$id]) && $rank > $entry['severities'][$id]) {
+                return true;
+            }
         }
 
-        return false;
+        return false === ($entry['latest_affected'] ?? null) && $finding->latestAffected;
+    }
+
+    /** @return array<string, int> Advisory-Kennung => Schwere-Rang */
+    private static function severities(Finding $finding): array
+    {
+        $ranks = [];
+        foreach ($finding->advisories as $advisory) {
+            $ranks[$advisory->id] = max($ranks[$advisory->id] ?? 0, $advisory->severityRank());
+        }
+        ksort($ranks);
+
+        return $ranks;
     }
 
     /** @return list<string> */

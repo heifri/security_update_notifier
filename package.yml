@@ -1,5 +1,5 @@
 package: security_update_notifier
-version: '1.0.0-beta3'
+version: '1.0.0-beta4'
 author: 'Heiko Fritsch'
 supportpage: 'https://github.com/heifri/security_update_notifier'
 
@@ -47,6 +47,7 @@ default_config:
     state: []
     last_findings: []
     advisories_cache: []
+    last_warnings: []
 
 console_commands:
     security_update_notifier:check: SecurityUpdateNotifier\Command\CheckCommand

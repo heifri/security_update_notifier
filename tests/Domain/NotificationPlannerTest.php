@@ -33,7 +33,7 @@ final class NotificationPlannerTest extends TestCase
 
         self::assertTrue($plan->due);
         self::assertCount(1, $plan->open);
-        self::assertSame(['addon:a@1.1.0' => ['first' => $now->getTimestamp(), 'last' => $now->getTimestamp(), 'level' => 'declared', 'advisories' => []]], $plan->stateAfter(true));
+        self::assertSame(['addon:a@1.1.0' => ['first' => $now->getTimestamp(), 'last' => $now->getTimestamp(), 'level' => 'declared', 'advisories' => [], 'severities' => [], 'latest_affected' => false]], $plan->stateAfter(true));
         self::assertNull($plan->stateAfter(false)['addon:a@1.1.0']['last']);
     }
 
@@ -125,6 +125,32 @@ final class NotificationPlannerTest extends TestCase
     {
         $now = new DateTimeImmutable('2026-12-05 06:00');
         $state = ['core:redaxo@5.21.6' => ['first' => 1, 'last' => 2]];
+
+        self::assertFalse(self::planner(Interval::Once)->plan([self::coreFinding(Level::Declared, 'GHSA-a')], $state, $now)->due);
+    }
+
+    public function testHigherSeverityOfKnownAdvisoryIsReportedAgain(): void
+    {
+        $now = new DateTimeImmutable('2026-12-05 06:00');
+        $state = ['core:redaxo@5.21.6' => ['first' => 1, 'last' => 2, 'level' => 'declared', 'advisories' => ['GHSA-a'], 'severities' => ['GHSA-a' => 2]]];
+
+        // coreFinding() erzeugt Advisories mit Schwere "high" (Rang 3)
+        self::assertTrue(self::planner(Interval::Once)->plan([self::coreFinding(Level::Declared, 'GHSA-a')], $state, $now)->due);
+    }
+
+    public function testLatestVersionNowAffectedIsReportedAgain(): void
+    {
+        $now = new DateTimeImmutable('2026-12-05 06:00');
+        $state = ['core:redaxo@5.21.6' => ['first' => 1, 'last' => 2, 'level' => 'declared', 'advisories' => ['GHSA-a'], 'severities' => ['GHSA-a' => 3], 'latest_affected' => false]];
+        $finding = new Finding('core', 'redaxo', '5.21.0', '5.21.6', Level::Declared, [], [new Advisory('GHSA-a', 'x', 'high', '<=5.21.6', '')], '5.21.6', true);
+
+        self::assertTrue(self::planner(Interval::Once)->plan([$finding], $state, $now)->due);
+    }
+
+    public function testUnchangedFindingWithFullStateIsNotReportedAgain(): void
+    {
+        $now = new DateTimeImmutable('2026-12-05 06:00');
+        $state = ['core:redaxo@5.21.6' => ['first' => 1, 'last' => 2, 'level' => 'declared', 'advisories' => ['GHSA-a'], 'severities' => ['GHSA-a' => 3], 'latest_affected' => false]];
 
         self::assertFalse(self::planner(Interval::Once)->plan([self::coreFinding(Level::Declared, 'GHSA-a')], $state, $now)->due);
     }

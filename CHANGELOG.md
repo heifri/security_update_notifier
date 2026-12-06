@@ -1,6 +1,18 @@
 # Changelog
 
-## 1.0.0-beta3 – unveröffentlicht
+## 1.0.0-beta4 – unveröffentlicht
+
+Restpunkte aus der Nachprüfung der beta3.
+
+- Packagist: Ein vorhandener Paketeintrag mit falschem Typ (z. B. null) ist ein Formatfehler, keine leere Liste. Übersprungene Einträge ohne Versionsbereich werden gemeldet.
+- Versionsbereiche: Platzhalter wie `5.18.x` gelten als nicht auswertbar (also vorsichtshalber zutreffend). Überlange Bereiche werden nicht mehr abgeschnitten, sondern als nicht auswertbar behandelt.
+- Erneute Meldung auch, wenn ein bekanntes Advisory höher eingestuft wird oder nun auch die neueste Version betrifft.
+- Fällige Befunde ohne Empfänger gelten als Fehlschlag (Cronjob-Log, Exit-Code 1).
+- Hinweis, wenn die Sperrdatei gegen parallele Läufe nicht nutzbar ist.
+- Hinweise des letzten Laufs stehen dauerhaft in der Übersicht.
+- README: Verhalten des Probelaufs präzisiert.
+
+## 1.0.0-beta3 – 2026-12-06
 
 Nachbesserungen nach einer externen Sicherheitsprüfung. Keiner der Punkte war von außen ausnutzbar; sie betreffen die Verlässlichkeit der Meldungen.
 

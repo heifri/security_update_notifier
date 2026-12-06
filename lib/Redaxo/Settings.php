@@ -133,7 +133,7 @@ final class Settings
     }
 
     /**
-     * @return array<string, array{first: int, last: int|null, level?: string, advisories?: list<string>}>
+     * @return array<string, array{first: int, last: int|null, level?: string, advisories?: list<string>, severities?: array<string, int>, latest_affected?: bool}>
      */
     public function state(): array
     {
@@ -152,6 +152,17 @@ final class Settings
             if (is_array($entry['advisories'] ?? null)) {
                 $clean['advisories'] = array_values(array_map(strval(...), array_filter($entry['advisories'], is_scalar(...))));
             }
+            if (is_array($entry['severities'] ?? null)) {
+                $clean['severities'] = [];
+                foreach ($entry['severities'] as $id => $rank) {
+                    if (is_numeric($rank)) {
+                        $clean['severities'][(string) $id] = (int) $rank;
+                    }
+                }
+            }
+            if (is_bool($entry['latest_affected'] ?? null)) {
+                $clean['latest_affected'] = $entry['latest_affected'];
+            }
             $state[$key] = $clean;
         }
 
@@ -159,7 +170,7 @@ final class Settings
     }
 
     /**
-     * @param array<string, array{first: int, last: int|null, level?: string, advisories?: list<string>}> $state
+     * @param array<string, array{first: int, last: int|null, level?: string, advisories?: list<string>, severities?: array<string, int>, latest_affected?: bool}> $state
      */
     public function setState(array $state): void
     {
@@ -183,6 +194,29 @@ final class Settings
     {
         $this->addon->setConfig('advisories_cache', FindingCodec::encodeAdvisories($advisories));
         $this->addon->setConfig('advisories_cache_time', $timestamp);
+    }
+
+    /**
+     * Hinweise des letzten Laufs (für die Übersicht).
+     *
+     * @return list<string>
+     */
+    public function lastWarnings(): array
+    {
+        $list = $this->addon->getConfig('last_warnings');
+
+        return array_values(array_map(
+            static fn (mixed $w): string => TextSanitizer::text((string) $w),
+            array_filter(is_array($list) ? $list : [], is_scalar(...)),
+        ));
+    }
+
+    /**
+     * @param list<string> $warnings
+     */
+    public function setLastWarnings(array $warnings): void
+    {
+        $this->addon->setConfig('last_warnings', array_slice(array_map(TextSanitizer::text(...), $warnings), 0, 50));
     }
 
     public function timestamp(string $key): ?int

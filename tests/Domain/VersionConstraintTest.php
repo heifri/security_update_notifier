@@ -51,6 +51,10 @@ final class VersionConstraintTest extends TestCase
         yield ['5.18 - 5.20', false];
         yield ['', false];
         yield ['>=5.0|', false];
+        yield ['5.18.x', false];
+        yield ['<5.18.X', false];
+        yield ['>=5.0.0-RC.1,<5.1', true];
+        yield ['(zu lang)', false];
     }
 
     #[DataProvider('supportCases')]

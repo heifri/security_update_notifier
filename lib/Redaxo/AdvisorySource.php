@@ -24,6 +24,9 @@ final class AdvisorySource
     /** Obergrenze für die Antwort (entpackt). Heute sind es rund 10 KB. */
     private const int MAX_BYTES = 1_048_576;
 
+    /** Zahl der beim letzten Abruf übersprungenen, unbrauchbaren Einträge. */
+    public int $skipped = 0;
+
     /**
      * @return list<Advisory>
      */
@@ -51,6 +54,9 @@ final class AdvisorySource
             throw new RuntimeException('Packagist lieferte eine leere Antwort');
         }
 
-        return AdvisoryParser::parse(json_decode($body, true, 32, JSON_THROW_ON_ERROR), self::PACKAGE);
+        $advisories = AdvisoryParser::parse(json_decode($body, true, 32, JSON_THROW_ON_ERROR), self::PACKAGE, $skipped);
+        $this->skipped = $skipped;
+
+        return $advisories;
     }
 }

@@ -11,21 +11,32 @@ use RuntimeException;
  *
  * Unterscheidet zwei Fälle, die sonst gleich aussähen:
  * - „keine Advisories“: {"advisories": []} oder {"advisories": {"redaxo/source": []}}
- * - „Format unbekannt“: kein Schlüssel "advisories", falsche Typen, oder Einträge,
- *   von denen kein einziger einen Versionsbereich hat → RuntimeException
+ * - „Format unbekannt“: kein Schlüssel "advisories", falsche Typen (auch ein vorhandener
+ *   Paketschlüssel mit null), oder Einträge, von denen kein einziger einen Versionsbereich
+ *   hat → RuntimeException
+ * Einzelne unbrauchbare Einträge neben brauchbaren werden übersprungen und gezählt ($skipped),
+ * damit der Aufrufer darauf hinweisen kann.
  */
 final class AdvisoryParser
 {
+    /** Länger ist kein realistischer Versionsbereich (heute: unter 100 Zeichen). */
+    private const int MAX_CONSTRAINT_LENGTH = 500;
+
+    /** Platzhalter für einen überlangen Bereich; VersionConstraint::isSupported() lehnt ihn ab. */
+    public const string TOO_LONG = '(zu lang)';
+
     /**
+     * @param-out int $skipped Zahl der übersprungenen, unbrauchbaren Einträge
      * @return list<Advisory>
      * @throws RuntimeException wenn die Struktur nicht zu erkennen ist
      */
-    public static function parse(mixed $data, string $package): array
+    public static function parse(mixed $data, string $package, ?int &$skipped = null): array
     {
+        $skipped = 0;
         if (!is_array($data) || !array_key_exists('advisories', $data) || !is_array($data['advisories'])) {
             throw new RuntimeException('Packagist-Antwort hat ein unbekanntes Format (Schlüssel „advisories“ fehlt).');
         }
-        $list = $data['advisories'][$package] ?? [];
+        $list = array_key_exists($package, $data['advisories']) ? $data['advisories'][$package] : [];
         if (!is_array($list)) {
             throw new RuntimeException('Packagist-Antwort hat ein unbekanntes Format (Advisory-Liste ist keine Liste).');
         }
@@ -33,6 +44,8 @@ final class AdvisoryParser
         $advisories = [];
         foreach ($list as $item) {
             if (!is_array($item) || !isset($item['affectedVersions']) || !is_scalar($item['affectedVersions'])) {
+                ++$skipped;
+
                 continue;
             }
             $advisories[] = self::advisory(
@@ -60,7 +73,9 @@ final class AdvisoryParser
             TextSanitizer::identifier($id),
             TextSanitizer::text($title),
             TextSanitizer::identifier($severity),
-            mb_substr($affected, 0, 500), // nur für den Versionsvergleich, wird nicht roh ausgegeben
+            // Nur für den Versionsvergleich. Nicht abschneiden – ein gekürzter Bereich könnte gültig
+            // aussehen und falsch ausgewertet werden. Ein überlanger gilt als nicht auswertbar.
+            strlen($affected) > self::MAX_CONSTRAINT_LENGTH ? self::TOO_LONG : $affected,
             TextSanitizer::url($link),
         );
     }

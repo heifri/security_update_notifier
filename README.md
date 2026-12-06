@@ -59,6 +59,9 @@ php redaxo/bin/console security_update_notifier:check --dry-run  # nur anzeigen,
 php redaxo/bin/console security_update_notifier:check --force    # E-Mail auch senden, wenn nichts fällig ist
 ```
 
+Auch ein Probelauf (`--dry-run`) holt frische Daten vom REDAXO-Installer (und leert dafür dessen
+Zwischenspeicher), versendet aber keine E-Mail und ändert nichts am gespeicherten Zustand des AddOns.
+
 ## Wenn etwas ausfällt
 
 - **redaxo.org nicht erreichbar:** Der Lauf meldet einen Fehler (Übersicht, Systemlog, Cronjob-Log).
@@ -72,6 +75,8 @@ php redaxo/bin/console security_update_notifier:check --force    # E-Mail auch s
 - **Rückmeldung an Cronjob und Konsole:** Teilausfall oder gescheiterter Mailversand gelten als Fehlschlag
   (Cronjob-Log, Exit-Code 1). Reine Hinweise, etwa ein Packagist-Ausfall, nicht.
 - **Zwei Prüfungen gleichzeitig** (z. B. Cronjob und Klick auf „Jetzt prüfen“): Die zweite wird übersprungen.
+- **Befunde, aber keine Empfänger:** gilt als Fehlschlag (die Meldung erreicht niemanden).
+- **Hinweise** des letzten Laufs (z. B. nur teilweise auswertbare Changelogs) stehen dauerhaft in der Übersicht.
 
 ## Grenzen
 

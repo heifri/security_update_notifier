@@ -54,6 +54,11 @@ if (null !== $settings->lastError()) {
 if (null !== $settings->advisoryError()) {
     $rows[] = [$this->i18n('status_advisories'), '<span class="text-warning">' . $this->i18n('status_advisories_unavailable') . '</span><br><small>' . rex_escape((string) $settings->advisoryError()) . '</small>'];
 }
+$lastWarnings = $settings->lastWarnings();
+if ([] !== $lastWarnings) {
+    $rows[] = [$this->i18n('status_last_warnings'), '<ul class="list-unstyled text-warning">'
+        . implode('', array_map(static fn (string $w): string => '<li>' . rex_escape($w) . '</li>', $lastWarnings)) . '</ul>'];
+}
 $rows[] = [$this->i18n('status_cronjob'), match ($cron) {
     true => '<span class="text-success">' . $this->i18n('status_cronjob_active') . '</span>',
     false => '<span class="text-warning">' . $this->i18n('status_cronjob_missing') . '</span> – <a href="' . rex_url::backendPage('cronjob/cronjobs', ['func' => 'add']) . '">' . $this->i18n('status_cronjob_add') . '</a>',
