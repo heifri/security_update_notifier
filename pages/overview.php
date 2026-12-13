@@ -135,10 +135,13 @@ foreach ($settings->lastFindings() as $finding) {
     $body .= '</ul>';
 
     if (!$excluded) {
+        // Sichtbare Beschriftung statt Platzhaltertext: Der ist im Backend so blass, dass man ihn übersieht.
+        $noteId = 'sun-note-' . md5($finding->key());
         $body .= '<form method="post" action="' . rex_url::currentBackendPage() . '" class="form-inline">'
             . $csrf->getHiddenField()
             . '<input type="hidden" name="func" value="exclude">'
-            . '<input type="text" name="note" class="form-control input-sm" maxlength="500" placeholder="' . rex_escape($this->i18n('exclude_note')) . '"> '
+            . '<label for="' . $noteId . '" style="font-weight: normal">' . $this->i18n('exclude_note') . '</label> '
+            . '<input type="text" id="' . $noteId . '" name="note" class="form-control input-sm" style="min-width: 20em" maxlength="500" placeholder="' . rex_escape($this->i18n('exclude_note_example')) . '"> '
             . '<button class="btn btn-default btn-sm" type="submit" name="key" value="' . rex_escape($finding->key()) . '">' . $this->i18n('exclude_version', $finding->targetVersion) . '</button> '
             . '<button class="btn btn-default btn-sm" type="submit" name="key" value="' . rex_escape($finding->packageKey()) . '">' . $this->i18n('exclude_package') . '</button>'
             . '</form>';
