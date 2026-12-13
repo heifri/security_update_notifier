@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use SecurityUpdateNotifier\Checker;
 use SecurityUpdateNotifier\Domain\ExclusionList;
+use SecurityUpdateNotifier\Domain\ScheduleHealth;
 use SecurityUpdateNotifier\Redaxo\CronjobStatus;
 use SecurityUpdateNotifier\Redaxo\Settings;
 
@@ -59,11 +60,26 @@ if ([] !== $lastWarnings) {
     $rows[] = [$this->i18n('status_last_warnings'), '<ul class="list-unstyled text-warning">'
         . implode('', array_map(static fn (string $w): string => '<li>' . rex_escape($w) . '</li>', $lastWarnings)) . '</ul>'];
 }
-$rows[] = [$this->i18n('status_cronjob'), match ($cron) {
-    true => '<span class="text-success">' . $this->i18n('status_cronjob_active') . '</span>',
-    false => '<span class="text-warning">' . $this->i18n('status_cronjob_missing') . '</span> – <a href="' . rex_url::backendPage('cronjob/cronjobs', ['func' => 'add']) . '">' . $this->i18n('status_cronjob_add') . '</a>',
-    null => '<span class="text-warning">' . $this->i18n('status_cronjob_unavailable') . '</span>',
-}];
+// Regelmäßige Prüfung: beurteilt am letzten automatischen Lauf (Cronjob-AddOn oder System-Cron) –
+// einen System-Cron sieht das AddOn sonst nicht, und ein eingetragener Cronjob läuft nicht zwingend.
+$lastAuto = $settings->timestamp('last_automatic_check');
+$health = ScheduleHealth::of($lastAuto, time());
+$source = $settings->lastSource();
+$sourceText = null !== $source && Checker::SOURCE_BACKEND !== $source ? $this->i18n('source_' . $source) : '';
+$schedule = match ($health) {
+    ScheduleHealth::Ok => '<span class="text-success">' . $this->i18n('status_schedule_ok', $format($lastAuto)) . '</span>'
+        . ('' !== $sourceText ? ' <small class="text-muted">(' . $this->i18n('status_schedule_last_via', $sourceText) . ')</small>' : ''),
+    ScheduleHealth::Stale => '<span class="text-danger">' . $this->i18n('status_schedule_stale', $format($lastAuto)) . '</span>',
+    ScheduleHealth::Never => '<span class="text-warning">' . $this->i18n('status_schedule_never') . '</span>',
+};
+if (ScheduleHealth::Ok !== $health) {
+    $schedule .= '<br><small>' . match ($cron) {
+        true => $this->i18n('status_cronjob_active_not_running'),
+        false => $this->i18n('status_cronjob_missing') . ' – <a href="' . rex_url::backendPage('cronjob/cronjobs', ['func' => 'add']) . '">' . $this->i18n('status_cronjob_add') . '</a>',
+        null => $this->i18n('status_cronjob_unavailable'),
+    } . '</small>';
+}
+$rows[] = [$this->i18n('status_cronjob'), $schedule];
 
 $table = '<table class="table table-condensed"><tbody>';
 foreach ($rows as [$label, $value]) {

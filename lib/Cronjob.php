@@ -16,7 +16,7 @@ final class Cronjob extends rex_cronjob
 {
     public function execute(): bool
     {
-        $result = (new Checker())->run();
+        $result = (new Checker())->run(source: Checker::SOURCE_CRONJOB);
 
         if ($result->skipped) {
             $this->setMessage(implode(' | ', $result->warnings));

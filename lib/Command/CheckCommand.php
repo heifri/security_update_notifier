@@ -14,8 +14,13 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /**
- * php redaxo/bin/console security_update_notifier:check [--dry-run] [--force]
+ * php redaxo/bin/console security_update_notifier:check [--dry-run] [--force] [--only-errors]
  * Geeignet für einen System-Cron, unabhängig vom Cronjob-AddOn.
+ *
+ * --only-errors: Ausgabe nur, wenn die Prüfung nicht vollständig funktioniert hat. Viele Cron-Dienste
+ * mailen jede Ausgabe – so wird daraus ein zweiter Alarmweg, der auch dann greift, wenn der
+ * Mailversand von REDAXO selbst ausfällt. (PHP-Fehler, bei denen REDAXO gar nicht startet,
+ * erscheinen unabhängig davon in der Ausgabe.)
  */
 final class CheckCommand extends rex_console_command
 {
@@ -24,17 +29,31 @@ final class CheckCommand extends rex_console_command
         $this
             ->setDescription('Prüft installierte AddOns und den Core auf Updates mit Sicherheitsfixes')
             ->addOption('dry-run', null, InputOption::VALUE_NONE, 'Nur anzeigen: keine E-Mail, nichts speichern')
-            ->addOption('force', null, InputOption::VALUE_NONE, 'E-Mail senden, auch wenn laut Erinnerungsregel nichts fällig ist');
+            ->addOption('force', null, InputOption::VALUE_NONE, 'E-Mail senden, auch wenn laut Erinnerungsregel nichts fällig ist')
+            ->addOption('only-errors', null, InputOption::VALUE_NONE, 'Nur bei Fehlern etwas ausgeben (für die Mail-Funktion eines System-Crons)');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = $this->getStyle($input, $output);
         $dryRun = (bool) $input->getOption('dry-run');
-        $result = (new Checker())->run($dryRun, (bool) $input->getOption('force'));
+        $result = (new Checker())->run($dryRun, (bool) $input->getOption('force'), Checker::SOURCE_CONSOLE);
 
         // Alle Texte maskieren: Symfony deutet sonst <fg=…>-Auszeichnungen in Fremdtexten als Formatierung.
         $e = static fn (string $text): string => OutputFormatter::escape($text);
+
+        if ((bool) $input->getOption('only-errors')) {
+            if ($result->skipped || $result->isSuccess()) {
+                return 0; // stumm: nichts zu melden (Befunde meldet das AddOn selbst per E-Mail)
+            }
+            // Bewusst schlichter Text: landet meist in einer Mail des Cron-Dienstes.
+            $output->writeln('security_update_notifier: Prüfung nicht vollständig.');
+            foreach (null !== $result->error ? [$result->error, ...$result->warnings] : $result->warnings as $line) {
+                $output->writeln('- ' . $e($line));
+            }
+
+            return 1;
+        }
 
         if (null !== $result->error) {
             $io->error($e($result->error));

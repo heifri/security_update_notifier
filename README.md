@@ -26,13 +26,39 @@ Sicherheitsfixes prüft und per E-Mail darüber informiert.
 1. AddOn installieren. Voraussetzungen: PHP ab 8.3, REDAXO ab 5.18 (nicht REDAXO 6),
    AddOns `install` (ab 2.12.1) und `phpmailer` (ab 2.14). Optional: `cronjob` (getestet ab 2.11.0).
 2. **PHPMailer einrichten**, falls noch nicht geschehen – ohne funktionierenden Mailversand keine Meldungen.
-3. **Regelmäßige Prüfung einrichten** – ohne das prüft das AddOn nie von selbst:
-   - **mit dem Cronjob-AddOn:** neuen Cronjob vom Typ „Sicherheitsupdates prüfen“ anlegen,
-     Intervall **täglich**, Umgebung **Backend** oder **Script** (bei „Frontend“ wartet unter
-     Umständen ein Besucher, bis die Abfrage durch ist). Die Übersichtsseite zeigt, ob ein Cronjob
-     eingerichtet ist, und verlinkt das Anlegen.
-   - **oder per System-Cron:** `php redaxo/bin/console security_update_notifier:check`
+3. **Regelmäßige Prüfung einrichten** – ohne das prüft das AddOn nie von selbst. Empfohlen: **täglich**.
+   Einer der beiden Wege genügt; beide zugleich schaden nicht (es läuft nie mehr als eine Prüfung
+   gleichzeitig, und E-Mails richten sich nach der eingestellten Erinnerung, nicht nach der Zahl der Läufe).
 4. Unter **Sicherheitsupdates? → Einstellungen** prüfen, wer benachrichtigt wird.
+
+### Regelmäßige Prüfung
+
+**Weg A – Cronjob-AddOn, angestoßen vom System-Cron (empfohlen, wenn das Cronjob-AddOn ohnehin genutzt wird)**
+
+1. Im Cronjob-AddOn einen Cronjob vom Typ „Sicherheitsupdates prüfen“ anlegen: Intervall **täglich**,
+   Umgebung **Script**.
+2. Beim Hoster einen System-Cron einrichten, der alle 15 Minuten die fälligen REDAXO-Cronjobs startet:
+   `php /pfad/zu/redaxo/bin/console cronjob:run`
+
+Mit der Umgebung „Frontend“ oder „Backend“ startet ein Cronjob nur bei Seitenaufrufen – auf wenig
+besuchten Websites unter Umständen tagelang nicht.
+
+**Weg B – direkt per System-Cron (ohne Cronjob-AddOn)**
+
+`php /pfad/zu/redaxo/bin/console security_update_notifier:check --only-errors`
+
+einmal täglich. Mit `--only-errors` schreibt der Befehl nur dann etwas, wenn die Prüfung nicht
+vollständig funktioniert hat. Schickt der Cron-Dienst seine Ausgabe per E-Mail, wird daraus ein
+**zweiter Alarmweg**, der unabhängig vom Mailversand von REDAXO ist: Er greift auch, wenn PHPMailer
+falsch eingerichtet ist oder REDAXO wegen eines PHP-Fehlers gar nicht startet. Befunde meldet das
+AddOn weiterhin selbst per E-Mail.
+
+**Kontrolle:** Die Übersicht zeigt unter „Regelmäßige Prüfung“, wann zuletzt **automatisch** geprüft
+wurde und über welchen Weg (Cronjob-AddOn oder Konsole/System-Cron) – einen System-Cron kann das AddOn
+anders nicht erkennen. Klicks auf „Jetzt prüfen“ zählen dabei nicht. Liegt die letzte automatische
+Prüfung mehr als 50 Stunden zurück, erscheint dort eine Warnung. Hört die Prüfung ganz auf, kann das
+AddOn selbst keine E-Mail mehr schicken – es läuft ja nicht mehr. Diese Lücke schließt nur der Blick in
+die Übersicht oder, bei Weg B, ein Cron-Dienst, der Fehlschläge meldet.
 
 ## Einstellungen
 
@@ -57,7 +83,11 @@ Alle Ausschlüsse stehen unter **Ausnahmen** und lassen sich dort aufheben.
 php redaxo/bin/console security_update_notifier:check            # normaler Lauf
 php redaxo/bin/console security_update_notifier:check --dry-run  # nur anzeigen, nichts senden oder speichern
 php redaxo/bin/console security_update_notifier:check --force    # E-Mail auch senden, wenn nichts fällig ist
+php redaxo/bin/console security_update_notifier:check --only-errors  # stumm, außer die Prüfung ist unvollständig
 ```
+
+Exit-Code 1 bedeutet: Die Prüfung hat nicht vollständig funktioniert (Teilausfall, Mailversand gescheitert,
+fällige Befunde ohne Empfänger).
 
 Auch ein Probelauf (`--dry-run`) holt frische Daten vom REDAXO-Installer (und leert dafür dessen
 Zwischenspeicher), versendet aber keine E-Mail und ändert nichts am gespeicherten Zustand des AddOns.
@@ -109,7 +139,8 @@ Ohne lokales PHP geht es auch mit Docker, z. B.
 REDAXO add-on that checks installed add-ons and the core for available updates containing
 security fixes and notifies administrators by e-mail (one summary mail, configurable reminders,
 per-version or per-package exclusions). Set up a daily cronjob of type "Check for security updates"
-or run `php redaxo/bin/console security_update_notifier:check` from a system cron.
+(environment "Script", triggered by a system cron running `php redaxo/bin/console cronjob:run`), or run
+`php redaxo/bin/console security_update_notifier:check --only-errors` daily from a system cron.
 
 ## Lizenz
 

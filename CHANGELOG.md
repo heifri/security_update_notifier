@@ -1,6 +1,14 @@
 # Changelog
 
-## 1.0.0-beta4 – unveröffentlicht
+## 1.0.0-beta5 – unveröffentlicht
+
+- Übersicht: „Regelmäßige Prüfung“ wird am letzten automatischen Lauf beurteilt (Cronjob-AddOn oder Konsole/System-Cron), nicht mehr am Eintrag im Cronjob-AddOn. Ein System-Cron wird damit erkannt; liegt der letzte automatische Lauf über 50 Stunden zurück, erscheint eine Warnung. Hinweis, wenn ein Cronjob eingetragen ist, aber nicht läuft (Umgebung „Frontend“/„Backend“).
+- Herkunft des letzten Laufs wird gespeichert und angezeigt.
+- Konsole: neue Option `--only-errors` – Ausgabe nur, wenn die Prüfung unvollständig war. Zusammen mit der Mail-Funktion eines System-Crons ein zweiter, von REDAXO unabhängiger Alarmweg.
+- README: Einrichtung der regelmäßigen Prüfung neu beschrieben (Cronjob-AddOn mit Umgebung „Script“ plus `cronjob:run` per System-Cron, oder direkt per System-Cron).
+- Nach dem Update zeigt die Übersicht „noch keine automatische Prüfung“, bis der nächste Cronjob- oder System-Cron-Lauf stattgefunden hat.
+
+## 1.0.0-beta4 – 2026-12-06
 
 Restpunkte aus der Nachprüfung der beta3.
 

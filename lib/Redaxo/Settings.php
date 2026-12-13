@@ -6,6 +6,7 @@ namespace SecurityUpdateNotifier\Redaxo;
 
 use rex_addon;
 use rex_addon_interface;
+use SecurityUpdateNotifier\Checker;
 use SecurityUpdateNotifier\Domain\Advisory;
 use SecurityUpdateNotifier\Domain\ExclusionList;
 use SecurityUpdateNotifier\Domain\Finding;
@@ -229,6 +230,14 @@ final class Settings
     public function setValue(string $key, mixed $value): void
     {
         $this->addon->setConfig($key, $value);
+    }
+
+    /** Herkunft des letzten Laufs (Checker::SOURCE_*) oder null. */
+    public function lastSource(): ?string
+    {
+        $source = $this->addon->getConfig('last_source');
+
+        return in_array($source, [Checker::SOURCE_CRONJOB, Checker::SOURCE_CONSOLE, Checker::SOURCE_BACKEND], true) ? $source : null;
     }
 
     public function lastError(): ?string

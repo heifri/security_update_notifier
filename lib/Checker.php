@@ -53,6 +53,11 @@ final class Checker
      */
     private const int STALE_RUN_MINUTES = 30;
 
+    /** Herkunft eines Laufs – für die Anzeige, ob regelmäßig geprüft wird. */
+    public const string SOURCE_CRONJOB = 'cronjob';
+    public const string SOURCE_CONSOLE = 'console';
+    public const string SOURCE_BACKEND = 'backend';
+
     public function __construct(
         private readonly Settings $settings = new Settings(),
         private readonly InstallerSource $installer = new InstallerSource(),
@@ -63,16 +68,17 @@ final class Checker
 
     /**
      * @param bool $dryRun nichts senden, nichts speichern
-     * @param bool $force  Mail senden, auch wenn laut Erinnerungsregel nichts fällig ist
+     * @param bool   $force  Mail senden, auch wenn laut Erinnerungsregel nichts fällig ist
+     * @param string $source woher der Lauf kommt (self::SOURCE_*); Cronjob und Konsole gelten als automatisch
      */
-    public function run(bool $dryRun = false, bool $force = false): CheckResult
+    public function run(bool $dryRun = false, bool $force = false, string $source = self::SOURCE_BACKEND): CheckResult
     {
         $lock = $this->acquireLock();
         if (false === $lock) {
             return new CheckResult(warnings: ['Eine Prüfung läuft bereits – dieser Lauf wurde übersprungen.'], skipped: true);
         }
         try {
-            return $this->check($dryRun, $force, null === $lock ? ['Sperrdatei nicht nutzbar – ohne Schutz gegen parallele Läufe geprüft.'] : []);
+            return $this->check($dryRun, $force, $source, null === $lock ? ['Sperrdatei nicht nutzbar – ohne Schutz gegen parallele Läufe geprüft.'] : []);
         } finally {
             if (is_resource($lock)) {
                 flock($lock, LOCK_UN);
@@ -84,12 +90,16 @@ final class Checker
     /**
      * @param list<string> $warnings Hinweise, die schon vor dem Lauf feststehen
      */
-    private function check(bool $dryRun, bool $force, array $warnings): CheckResult
+    private function check(bool $dryRun, bool $force, string $source, array $warnings): CheckResult
     {
         $now = new DateTimeImmutable();
         $errors = [];
         if (!$dryRun) {
             $this->settings->setValue('last_check', $now->getTimestamp());
+            $this->settings->setValue('last_source', $source);
+            if (self::SOURCE_BACKEND !== $source) {
+                $this->settings->setValue('last_automatic_check', $now->getTimestamp());
+            }
 
             // Abgebrochenen Vorlauf erkennen, BEVOR dieser Lauf selbst abbrechen könnte.
             $started = $this->settings->timestamp('run_started');
