@@ -198,4 +198,35 @@ final class AnalyzerTest extends TestCase
         $analyzer->analyze(new Candidate(Candidate::TYPE_ADDON, 'klein', '1.0.0', [new VersionInfo('1.1.0', '* harmlos')]));
         self::assertSame([], $analyzer->warnings());
     }
+
+    public function testLongReasonIsCutAroundTheTriggerWord(): void
+    {
+        $line = '- **Backend-Schnittstellen vereinheitlicht:** Linknamen-Anzeige, Barrierefreiheits-Prüfung und Formbuilder-Vorschau nutzen jetzt eine gemeinsame Basis mit einheitlicher Anmelde- und Rechteprüfung. Linknamen werden nur noch angezeigt, wenn die Person Rechte an der Tabelle hat.';
+        $finding = $this->analyzer()->analyze(new Candidate(Candidate::TYPE_ADDON, 'mform', '10.1.1', [new VersionInfo('10.2.2', $line)]));
+
+        self::assertNotNull($finding);
+        $text = $finding->reasons[0]->text;
+        self::assertStringContainsString('Anmelde- und Rechteprüfung', $text, 'der Grund für den Befund bleibt sichtbar');
+        self::assertStringStartsWith('… ', $text);
+        self::assertLessThanOrEqual(160, mb_strlen($text));
+    }
+
+    public function testShortReasonIsUnchanged(): void
+    {
+        $finding = $this->analyzer()->analyze(new Candidate(Candidate::TYPE_ADDON, 'a', '1.0.0', [new VersionInfo('1.0.1', '* XSS im Backend behoben')]));
+
+        self::assertNotNull($finding);
+        self::assertSame('XSS im Backend behoben', $finding->reasons[0]->text);
+    }
+
+    public function testLongReasonWithEarlyTriggerStartsAtTheBeginning(): void
+    {
+        $line = '* XSS im Backend behoben, ' . str_repeat('dazu viele weitere Worte ohne Bedeutung, ', 10);
+        $finding = $this->analyzer()->analyze(new Candidate(Candidate::TYPE_ADDON, 'a', '1.0.0', [new VersionInfo('1.0.1', $line)]));
+
+        self::assertNotNull($finding);
+        self::assertStringStartsWith('XSS im Backend behoben', $finding->reasons[0]->text);
+        self::assertStringEndsWith('…', $finding->reasons[0]->text);
+        self::assertSame(160, mb_strlen($finding->reasons[0]->text));
+    }
 }

@@ -86,3 +86,6 @@ security_update_notifier_status_cronjob_active_not_running = Der Cronjob ist ein
 security_update_notifier_source_cronjob = Cronjob-AddOn
 security_update_notifier_source_console = Konsole bzw. System-Cron
 security_update_notifier_exclude_note_example = z. B. Funktion wird nicht genutzt
+security_update_notifier_status_last_mail = Letzte Befund-E-Mail versandt
+security_update_notifier_status_mail_error = E-Mail-Versand
+security_update_notifier_status_mail_failed_at = zuletzt gescheitert am {0} – wird beim nächsten Lauf erneut versucht

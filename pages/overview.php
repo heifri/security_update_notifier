@@ -46,7 +46,12 @@ $cron = CronjobStatus::isScheduled();
 $rows = [
     [$this->i18n('status_last_check'), rex_escape($format($settings->timestamp('last_check')))],
     [$this->i18n('status_last_success'), rex_escape($format($settings->timestamp('last_success')))],
+    [$this->i18n('status_last_mail'), rex_escape($format($settings->timestamp('last_mail_sent')))],
 ];
+if (null !== $settings->mailError()) {
+    $rows[] = [$this->i18n('status_mail_error'), '<span class="text-danger">' . $this->i18n('status_mail_failed_at', $format($settings->timestamp('mail_failed_at'))) . '</span>'
+        . '<br><small>' . rex_escape((string) $settings->mailError()) . '</small>'];
+}
 if (null !== $settings->lastError()) {
     $since = $settings->timestamp('failing_since');
     $rows[] = [$this->i18n('status_last_error'), '<span class="text-danger">' . rex_escape((string) $settings->lastError()) . '</span>'

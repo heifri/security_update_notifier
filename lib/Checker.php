@@ -183,10 +183,14 @@ final class Checker
         $recipients = $this->recipientResolver->resolve($this->settings->recipientsMode());
         $sent = false;
         $mailFailed = false;
+        $mailError = null;
         if ([] === $recipients) {
             $warnings[] = 'Keine Empfänger: weder Fehler-Adresse noch Admins mit E-Mail-Adresse.';
             // Nur ein Fehlschlag, wenn wirklich eine Meldung anstand, die niemanden erreicht.
             $mailFailed = !$dryRun && ($plan->due || $force) && [] !== $plan->open;
+            if ($mailFailed) {
+                $mailError = 'Keine Empfänger';
+            }
         }
 
         if (!$dryRun && ($plan->due || $force) && [] !== $plan->open && [] !== $recipients) {
@@ -196,7 +200,8 @@ final class Checker
             } catch (Throwable $e) {
                 rex_logger::logException($e);
                 $mailFailed = true;
-                $warnings[] = TextSanitizer::text($e->getMessage());
+                $mailError = TextSanitizer::text($e->getMessage());
+                $warnings[] = $mailError;
             }
         }
 
@@ -210,6 +215,19 @@ final class Checker
             }
             $this->settings->setLastFindings([...$findings, ...$previous]);
             $this->settings->setValue('advisory_error', $advisoryError);
+            // Versand getrennt von der Datenprüfung festhalten: „Prüfung erfolgreich“ heißt nicht „Meldung zugestellt“.
+            if ($sent) {
+                $this->settings->setValue('last_mail_sent', $now->getTimestamp());
+                $this->settings->setValue('mail_error', null);
+                $this->settings->setValue('mail_failed_at', null);
+            } elseif ($mailFailed) {
+                $this->settings->setValue('mail_error', $mailError);
+                $this->settings->setValue('mail_failed_at', $now->getTimestamp());
+            } elseif ([] === $plan->open) {
+                // Nichts mehr offen: ein alter Versandfehler ist gegenstandslos.
+                $this->settings->setValue('mail_error', null);
+                $this->settings->setValue('mail_failed_at', null);
+            }
             // Hinweise dauerhaft für die Übersicht – sonst sähe man sie bei Hintergrundläufen nie.
             // (Fehler stehen getrennt in last_error.)
             $this->settings->setLastWarnings($warnings);

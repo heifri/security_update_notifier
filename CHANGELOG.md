@@ -1,6 +1,12 @@
 # Changelog
 
-## 1.0.0-beta5 – unveröffentlicht
+## 1.0.0-beta6 – unveröffentlicht
+
+- Erkennung: Rechte-Korrekturen wie „einheitliche Anmelde- und Rechteprüfung“, „fehlerhafte Rechte-Prüfung korrigiert“ oder „nur noch angezeigt, wenn … Rechte“ sowie JavaScript-Härtungen ohne `innerHTML` bzw. mit kodierten Werten gelten jetzt als „Verdacht“. Anlass: Das Update auf MForm 10.2.2 wurde nicht gemeldet. Gegen alle 3.217 Versionsbeschreibungen des Installers geprüft: fünf werden jetzt anders eingestuft, alle nach den festgelegten Regeln.
+- Belege: Ist eine Zeile zu lang, wird der Ausschnitt um das auslösende Stichwort gelegt statt immer am Zeilenanfang – sonst fiel bei langen Zeilen gerade der Grund für den Befund weg (bei MForm 10.2.2: „… gemeinsame Basis mit einheitlic…“).
+- Übersicht: neue Zeile „Letzte Befund-E-Mail versandt“; ein gescheiterter Versand bleibt sichtbar, bis eine E-Mail durchgeht oder nichts mehr offen ist. „Letzte erfolgreiche Prüfung“ bezieht sich weiterhin nur auf die Datenprüfung.
+
+## 1.0.0-beta5 – 2026-12-13
 
 - Übersicht: „Regelmäßige Prüfung“ wird am letzten automatischen Lauf beurteilt (Cronjob-AddOn oder Konsole/System-Cron), nicht mehr am Eintrag im Cronjob-AddOn. Ein System-Cron wird damit erkannt; liegt der letzte automatische Lauf über 50 Stunden zurück, erscheint eine Warnung. Hinweis, wenn ein Cronjob eingetragen ist, aber nicht läuft (Umgebung „Frontend“/„Backend“).
 - Herkunft des letzten Laufs wird gespeichert und angezeigt.

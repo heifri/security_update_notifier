@@ -14,6 +14,15 @@ final class Analyzer
 {
     private const int REASON_LENGTH = 160;
 
+    /** Zeichen Zusammenhang vor dem auslösenden Stichwort, wenn ein Beleg gekürzt werden muss. */
+    private const int FOCUS_CONTEXT = 60;
+
+    /**
+     * Stichwörter, um die ein gekürzter Beleg gelegt wird – das Vokabular der Detector-Regeln in grob.
+     * Nur für die Anzeige; die Einstufung macht allein der Detector.
+     */
+    private const string FOCUS = 'security|sicherheit|schwachstelle|vulnerab|\\bcve-|\\bghsa-|csrf|\\bxss|cross.?site|sql.?injection|injection|traversal|escap|maskier|sanitiz|gehärtet|härtung|hardening|hardened|rechte|berechtigung|permission|anmelde|login|innerhtml|kodiert';
+
     private readonly VersionConstraint $constraint;
 
     /** @var list<string> Hinweise des letzten analyze()-Aufrufs (nicht auswertbare Texte, unbekannte Versionsbereiche) */
@@ -166,8 +175,35 @@ final class Analyzer
         return trim((string) preg_replace('/ {2,}/', ' ', $line));
     }
 
+    /**
+     * Kürzt einen Beleg auf REASON_LENGTH Zeichen. Ist die Zeile zu lang, wird der Ausschnitt um das
+     * erste auslösende Stichwort gelegt – sonst fiele bei langen Zeilen gerade der Grund für den Befund
+     * weg (Fall mform@10.2.2: „… gemeinsame Basis mit einheitlic…“ statt „… Anmelde- und Rechteprüfung“).
+     */
     private static function shorten(string $line): string
     {
-        return mb_strlen($line) > self::REASON_LENGTH ? mb_substr($line, 0, self::REASON_LENGTH - 1) . '…' : $line;
+        $length = mb_strlen($line);
+        if ($length <= self::REASON_LENGTH) {
+            return $line;
+        }
+
+        $focus = 0;
+        if (1 === preg_match('/' . self::FOCUS . '/iu', $line, $m, PREG_OFFSET_CAPTURE)) {
+            $focus = mb_strlen(substr($line, 0, $m[0][1])); // Byte- in Zeichenposition umrechnen
+        }
+
+        // Etwas Zusammenhang vor dem Stichwort lassen, am Wortanfang beginnen.
+        $start = max(0, $focus - self::FOCUS_CONTEXT);
+        if ($start > 0) {
+            $space = mb_strrpos(mb_substr($line, 0, $start + 1), ' ');
+            $start = false === $space ? $start : $space + 1;
+        }
+        $prefix = $start > 0 ? '… ' : '';
+        $room = self::REASON_LENGTH - mb_strlen($prefix);
+        if ($length - $start <= $room) {
+            return $prefix . mb_substr($line, $start);
+        }
+
+        return $prefix . rtrim(mb_substr($line, $start, $room - 1)) . '…';
     }
 }

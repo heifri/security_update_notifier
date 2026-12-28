@@ -86,3 +86,6 @@ security_update_notifier_status_cronjob_active_not_running = The cronjob is set 
 security_update_notifier_source_cronjob = cronjob add-on
 security_update_notifier_source_console = console or system cron
 security_update_notifier_exclude_note_example = e.g. feature not used
+security_update_notifier_status_last_mail = Last findings e-mail sent
+security_update_notifier_status_mail_error = E-mail delivery
+security_update_notifier_status_mail_failed_at = last failed on {0} – will be retried on the next run

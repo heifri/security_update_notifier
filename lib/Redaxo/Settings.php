@@ -240,6 +240,12 @@ final class Settings
         return in_array($source, [Checker::SOURCE_CRONJOB, Checker::SOURCE_CONSOLE, Checker::SOURCE_BACKEND], true) ? $source : null;
     }
 
+    /** Letzter gescheiterter Versand einer Befund-E-Mail, bis zum nächsten erfolgreichen Versand. */
+    public function mailError(): ?string
+    {
+        return $this->text('mail_error');
+    }
+
     public function lastError(): ?string
     {
         return $this->text('last_error');

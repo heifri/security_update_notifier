@@ -30,9 +30,13 @@ final class Detector
     private const string VERB = '\b(ergänzt|ergaenzt|hinzugefügt|hinzugefuegt|behoben|gelöst|geloest|geschlossen|verhindert|\bfix|fixed|gefixt|korrigiert|abgesichert|eingebaut|validier\w*|parametrisiert|prepared statement|whitelist|geupdatet|aktualisiert|updated)';
     private const string HARDENING_HEADING = '^\s*#{1,6}.*\b(hardening|härtung)\b';
     private const string HARDENING = '(gehärtet|härtung|hardening|hardened)';
-    private const string SECURITY_OBJECT = 'same-origin|escap|\bsql|token|\bapi\b|validier|csrf|xss|exposed|injection';
+    // innerHTML/kodiert: Ausgabe von Feldwerten ohne innerHTML bzw. kodiert = XSS-Härtung (Fall mform@10.2.2)
+    private const string SECURITY_OBJECT = 'same-origin|escap|\bsql|token|\bapi\b|validier|csrf|xss|exposed|injection|innerhtml|kodiert|encoded';
     private const string PERMISSION_HEADING = '^\s*#{1,6}\s*fix\b.*(rechte|berechtigung|permission)';
-    private const string PERMISSION_ONLY = 'nur noch (mit|bei) (\S+ ){0,3}(berechtigung|recht)';
+    private const string PERMISSION_ONLY = 'nur noch (\S+ ){0,3}(mit|bei|wenn) (\S+ ){0,5}(berechtigung|rechte?\b)';
+    // Anmelde-/Rechteprüfung eingeführt, vereinheitlicht oder verschärft (Fall mform@10.2.2)
+    private const string PERMISSION_CHECK = '(rechte|berechtigungs|anmelde|login|zugriffs|permission|access)[- ]?(prüfung|pruefung|check)';
+    private const string PERMISSION_VERB = 'vereinheitlicht|einheitlich|ergänzt|ergaenzt|eingeführt|eingefuehrt|hinzugefügt|hinzugefuegt|verschärft|verschaerft|nachgerüstet|korrigiert|added|unified|enforced|fixed';
     private const string VAGUE = 'sicherheitsverbesserung|security improvement|security alert';
 
     // --- Zeilen, die nie zählen (Funktionen, Audits ohne Befund, Darstellungsfehler)
@@ -98,7 +102,8 @@ final class Detector
             } elseif ($this->matches(self::HARDENING, $line) && $this->matches(self::SECURITY_OBJECT, $line)) {
                 $hits[] = new Hit(Level::Suspected, 'hardening+object', $line);
             }
-            if ($this->matches(self::PERMISSION_HEADING, $line) || $this->matches(self::PERMISSION_ONLY, $line)) {
+            if ($this->matches(self::PERMISSION_HEADING, $line) || $this->matches(self::PERMISSION_ONLY, $line)
+                || ($this->matches(self::PERMISSION_CHECK, $line) && $this->matches(self::PERMISSION_VERB, $line))) {
                 $hits[] = new Hit(Level::Suspected, 'permission', $line);
             }
             if ($this->matches(self::VAGUE, $line)) {
